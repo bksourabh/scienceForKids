@@ -1,0 +1,520 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0DC8D75BF2EA4EA357368A31 /* ExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3852E544FA445CF908A3CBE /* ExplorerView.swift */; };
+		0EB3FBE98DA59043F38FB59A /* 2k_earth_clouds.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AFDEDC6AC8654C95B6E778F3 /* 2k_earth_clouds.jpg */; };
+		13FF270088D17E6FDA2AE5BC /* 2k_jupiter.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7130748731D7275229ED04F8 /* 2k_jupiter.jpg */; };
+		1E98F0976F88B944A3B24E33 /* BodyNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3DABB10787BE0C636C02882 /* BodyNode.swift */; };
+		230C3E5BCE496135693869AF /* OrbitLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */; };
+		29CDD6F847F32F7BA75164A3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2048DFE962B24065B43CF7ED /* Assets.xcassets */; };
+		353B142AA7C46DB0D2AC430D /* StageChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1499AC61A869119F0DA1D9 /* StageChrome.swift */; };
+		3719CBD299CB0CBB398519C0 /* Astronomy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978AC5327C61A44B6612FB67 /* Astronomy.swift */; };
+		3FCCAF9DCC9B5C3C96A54DD2 /* 2k_neptune.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 28AB019EE2F0A4284D3F2801 /* 2k_neptune.jpg */; };
+		4117D08E7CB4DD0125C8F7DD /* 2k_mars.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB55086D30946220A055CB90 /* 2k_mars.jpg */; };
+		4A007EEB01074E14C693C9AB /* LessonScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61507D10DE9E8C873C14B65 /* LessonScaffold.swift */; };
+		5370DCE23FEB14E8F037A4CF /* 2k_saturn_ring_alpha.png in Resources */ = {isa = PBXBuildFile; fileRef = F4FE28072DD98ACAFA20D9B2 /* 2k_saturn_ring_alpha.png */; };
+		61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */; };
+		704FCA42D67E778A48A4B29D /* 2k_mercury.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FF5BE751030BEF4F66CEE8C6 /* 2k_mercury.jpg */; };
+		7A2CD352DA2B0B24B8126E12 /* 2k_earth_daymap.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C6BE66DCCC3F407AD0B2D176 /* 2k_earth_daymap.jpg */; };
+		7A70F182D136AC12C05E808F /* CelestialBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0AA5BA0CCCE300059C1966 /* CelestialBody.swift */; };
+		7CD30221CF9CD8017A94AEA8 /* StageController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E88ACD997D9C02235D1F00 /* StageController.swift */; };
+		7E453D5511D3F6E50FA61A9F /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */; };
+		8008E9A08B7F609B8B88D5F8 /* EarthOrbitStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */; };
+		8972C288E62CE182A26ABD71 /* EarthRotationStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3E4DB6BD70E0D91DF04CF8 /* EarthRotationStage.swift */; };
+		9110969C5BBD121C49F1C432 /* 2k_moon.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CD561A143FFF8D5D898BD7C5 /* 2k_moon.jpg */; };
+		915C463CF5D0DE4642374F09 /* SceneAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A1860C9DCBE14B87213A5 /* SceneAssets.swift */; };
+		A8A28FB8991483DD9E255989 /* SolarSystemStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6BF555BF25825C32A3836BF /* SolarSystemStage.swift */; };
+		B102ACC9C9CE0E2AE5CCDF28 /* 2k_uranus.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FD85E190508BF85161221169 /* 2k_uranus.jpg */; };
+		B7E311249D5B6E7D67B8C675 /* RotationLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 974DADD9D46E14A13AD33C44 /* RotationLessonView.swift */; };
+		C11C14008C7A7B6A733A45F5 /* 2k_earth_nightmap.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 62134968D23B3583A906CDA2 /* 2k_earth_nightmap.jpg */; };
+		C7D3426F27B63C6B20554DD5 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868BAC6C086FA45146788604 /* Theme.swift */; };
+		CBBC75103EDDC42F8D8E2EAF /* Stage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAB740FE8C652FA9719FB94 /* Stage.swift */; };
+		D91BB7DE261637B323F04A44 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A161675AD44780A56733E61 /* HomeView.swift */; };
+		D98A03288E1CC8513ECBB452 /* 2k_venus_atmosphere.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F916B0E97A5AAF2923185469 /* 2k_venus_atmosphere.jpg */; };
+		E4C01FE570B9A64EA2EFDA28 /* 2k_saturn.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9D8EE1C02ADD5849E0DA59E4 /* 2k_saturn.jpg */; };
+		EB6DE42203FCAAE97AB36312 /* SeasonsLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857FE34D99EE54C8433B673E /* SeasonsLessonView.swift */; };
+		F247B4427B62D026E66FED70 /* 2k_stars_milky_way.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 345001CBC24BA2D1ABDE1B60 /* 2k_stars_milky_way.jpg */; };
+		F4F7B66955BB94497DBE4945 /* 2k_sun.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2D605CF5200B3B187E881498 /* 2k_sun.jpg */; };
+		F5F546D8373F67C6467327C0 /* Lesson.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F1329A2875BC29EFE17F2EA /* Lesson.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		2048DFE962B24065B43CF7ED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarExplorerApp.swift; sourceTree = "<group>"; };
+		28AB019EE2F0A4284D3F2801 /* 2k_neptune.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_neptune.jpg; sourceTree = "<group>"; };
+		2D0A1860C9DCBE14B87213A5 /* SceneAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneAssets.swift; sourceTree = "<group>"; };
+		2D605CF5200B3B187E881498 /* 2k_sun.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_sun.jpg; sourceTree = "<group>"; };
+		345001CBC24BA2D1ABDE1B60 /* 2k_stars_milky_way.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_stars_milky_way.jpg; sourceTree = "<group>"; };
+		3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitLessonView.swift; sourceTree = "<group>"; };
+		4A161675AD44780A56733E61 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		62134968D23B3583A906CDA2 /* 2k_earth_nightmap.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_nightmap.jpg; sourceTree = "<group>"; };
+		621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthOrbitStage.swift; sourceTree = "<group>"; };
+		7130748731D7275229ED04F8 /* 2k_jupiter.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_jupiter.jpg; sourceTree = "<group>"; };
+		71C3D374D07F7F4F269A8741 /* SolarExplorer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SolarExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7F1329A2875BC29EFE17F2EA /* Lesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lesson.swift; sourceTree = "<group>"; };
+		857FE34D99EE54C8433B673E /* SeasonsLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonsLessonView.swift; sourceTree = "<group>"; };
+		868BAC6C086FA45146788604 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8FAB740FE8C652FA9719FB94 /* Stage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stage.swift; sourceTree = "<group>"; };
+		974DADD9D46E14A13AD33C44 /* RotationLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotationLessonView.swift; sourceTree = "<group>"; };
+		978AC5327C61A44B6612FB67 /* Astronomy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Astronomy.swift; sourceTree = "<group>"; };
+		9D8EE1C02ADD5849E0DA59E4 /* 2k_saturn.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_saturn.jpg; sourceTree = "<group>"; };
+		A8E88ACD997D9C02235D1F00 /* StageController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageController.swift; sourceTree = "<group>"; };
+		AB55086D30946220A055CB90 /* 2k_mars.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_mars.jpg; sourceTree = "<group>"; };
+		AFDEDC6AC8654C95B6E778F3 /* 2k_earth_clouds.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_clouds.jpg; sourceTree = "<group>"; };
+		B6BF555BF25825C32A3836BF /* SolarSystemStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarSystemStage.swift; sourceTree = "<group>"; };
+		C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		C6BE66DCCC3F407AD0B2D176 /* 2k_earth_daymap.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_daymap.jpg; sourceTree = "<group>"; };
+		CC3E4DB6BD70E0D91DF04CF8 /* EarthRotationStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthRotationStage.swift; sourceTree = "<group>"; };
+		CD561A143FFF8D5D898BD7C5 /* 2k_moon.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_moon.jpg; sourceTree = "<group>"; };
+		D3852E544FA445CF908A3CBE /* ExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerView.swift; sourceTree = "<group>"; };
+		E3DABB10787BE0C636C02882 /* BodyNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyNode.swift; sourceTree = "<group>"; };
+		E61507D10DE9E8C873C14B65 /* LessonScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonScaffold.swift; sourceTree = "<group>"; };
+		EB0AA5BA0CCCE300059C1966 /* CelestialBody.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CelestialBody.swift; sourceTree = "<group>"; };
+		F4FE28072DD98ACAFA20D9B2 /* 2k_saturn_ring_alpha.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = 2k_saturn_ring_alpha.png; sourceTree = "<group>"; };
+		F916B0E97A5AAF2923185469 /* 2k_venus_atmosphere.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_venus_atmosphere.jpg; sourceTree = "<group>"; };
+		FA1499AC61A869119F0DA1D9 /* StageChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageChrome.swift; sourceTree = "<group>"; };
+		FD85E190508BF85161221169 /* 2k_uranus.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_uranus.jpg; sourceTree = "<group>"; };
+		FF5BE751030BEF4F66CEE8C6 /* 2k_mercury.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_mercury.jpg; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0A2A1A871F6803C3D0D9BCD1 /* SolarExplorer */ = {
+			isa = PBXGroup;
+			children = (
+				2048DFE962B24065B43CF7ED /* Assets.xcassets */,
+				D597CA51B929234F1E774139 /* App */,
+				A5A57AC8DDAC6490C61D17D0 /* Lessons */,
+				7995E59E20F41BE349E9FBEC /* Model */,
+				D34603883AE0239718E4808F /* Resources */,
+				2CC56CA9A3CFD0DD24E4938A /* Scene */,
+				DDDC5B46E1E26DF18CF75D09 /* UI */,
+			);
+			path = SolarExplorer;
+			sourceTree = "<group>";
+		};
+		2CC56CA9A3CFD0DD24E4938A /* Scene */ = {
+			isa = PBXGroup;
+			children = (
+				E3DABB10787BE0C636C02882 /* BodyNode.swift */,
+				621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */,
+				CC3E4DB6BD70E0D91DF04CF8 /* EarthRotationStage.swift */,
+				2D0A1860C9DCBE14B87213A5 /* SceneAssets.swift */,
+				C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */,
+				B6BF555BF25825C32A3836BF /* SolarSystemStage.swift */,
+				8FAB740FE8C652FA9719FB94 /* Stage.swift */,
+				A8E88ACD997D9C02235D1F00 /* StageController.swift */,
+			);
+			path = Scene;
+			sourceTree = "<group>";
+		};
+		507FBCC222643A8B565E0C8E = {
+			isa = PBXGroup;
+			children = (
+				0A2A1A871F6803C3D0D9BCD1 /* SolarExplorer */,
+				8ADEDFADC09FB1638747C88F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7995E59E20F41BE349E9FBEC /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				978AC5327C61A44B6612FB67 /* Astronomy.swift */,
+				EB0AA5BA0CCCE300059C1966 /* CelestialBody.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		8ADEDFADC09FB1638747C88F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				71C3D374D07F7F4F269A8741 /* SolarExplorer.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A5A57AC8DDAC6490C61D17D0 /* Lessons */ = {
+			isa = PBXGroup;
+			children = (
+				7F1329A2875BC29EFE17F2EA /* Lesson.swift */,
+				E61507D10DE9E8C873C14B65 /* LessonScaffold.swift */,
+				3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */,
+				974DADD9D46E14A13AD33C44 /* RotationLessonView.swift */,
+				857FE34D99EE54C8433B673E /* SeasonsLessonView.swift */,
+			);
+			path = Lessons;
+			sourceTree = "<group>";
+		};
+		D34603883AE0239718E4808F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				DC9916BBD1E294FCC16F2ACE /* Textures */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D597CA51B929234F1E774139 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		DC9916BBD1E294FCC16F2ACE /* Textures */ = {
+			isa = PBXGroup;
+			children = (
+				AFDEDC6AC8654C95B6E778F3 /* 2k_earth_clouds.jpg */,
+				C6BE66DCCC3F407AD0B2D176 /* 2k_earth_daymap.jpg */,
+				62134968D23B3583A906CDA2 /* 2k_earth_nightmap.jpg */,
+				7130748731D7275229ED04F8 /* 2k_jupiter.jpg */,
+				AB55086D30946220A055CB90 /* 2k_mars.jpg */,
+				FF5BE751030BEF4F66CEE8C6 /* 2k_mercury.jpg */,
+				CD561A143FFF8D5D898BD7C5 /* 2k_moon.jpg */,
+				28AB019EE2F0A4284D3F2801 /* 2k_neptune.jpg */,
+				F4FE28072DD98ACAFA20D9B2 /* 2k_saturn_ring_alpha.png */,
+				9D8EE1C02ADD5849E0DA59E4 /* 2k_saturn.jpg */,
+				345001CBC24BA2D1ABDE1B60 /* 2k_stars_milky_way.jpg */,
+				2D605CF5200B3B187E881498 /* 2k_sun.jpg */,
+				FD85E190508BF85161221169 /* 2k_uranus.jpg */,
+				F916B0E97A5AAF2923185469 /* 2k_venus_atmosphere.jpg */,
+			);
+			path = Textures;
+			sourceTree = "<group>";
+		};
+		DDDC5B46E1E26DF18CF75D09 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				D3852E544FA445CF908A3CBE /* ExplorerView.swift */,
+				4A161675AD44780A56733E61 /* HomeView.swift */,
+				FA1499AC61A869119F0DA1D9 /* StageChrome.swift */,
+				868BAC6C086FA45146788604 /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9102C73B2392CB610E439128 /* SolarExplorer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C66FDFA25CF792801997EDED /* Build configuration list for PBXNativeTarget "SolarExplorer" */;
+			buildPhases = (
+				33C2B013BE45D46D20937DB2 /* Sources */,
+				A3160635D24B0CFA573380B6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SolarExplorer;
+			packageProductDependencies = (
+			);
+			productName = SolarExplorer;
+			productReference = 71C3D374D07F7F4F269A8741 /* SolarExplorer.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7C3A9CFDA00E2253270C086F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					9102C73B2392CB610E439128 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3FD778BAB303F694F71E4A70 /* Build configuration list for PBXProject "SolarExplorer" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 507FBCC222643A8B565E0C8E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8ADEDFADC09FB1638747C88F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9102C73B2392CB610E439128 /* SolarExplorer */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A3160635D24B0CFA573380B6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0EB3FBE98DA59043F38FB59A /* 2k_earth_clouds.jpg in Resources */,
+				7A2CD352DA2B0B24B8126E12 /* 2k_earth_daymap.jpg in Resources */,
+				C11C14008C7A7B6A733A45F5 /* 2k_earth_nightmap.jpg in Resources */,
+				13FF270088D17E6FDA2AE5BC /* 2k_jupiter.jpg in Resources */,
+				4117D08E7CB4DD0125C8F7DD /* 2k_mars.jpg in Resources */,
+				704FCA42D67E778A48A4B29D /* 2k_mercury.jpg in Resources */,
+				9110969C5BBD121C49F1C432 /* 2k_moon.jpg in Resources */,
+				3FCCAF9DCC9B5C3C96A54DD2 /* 2k_neptune.jpg in Resources */,
+				E4C01FE570B9A64EA2EFDA28 /* 2k_saturn.jpg in Resources */,
+				5370DCE23FEB14E8F037A4CF /* 2k_saturn_ring_alpha.png in Resources */,
+				F247B4427B62D026E66FED70 /* 2k_stars_milky_way.jpg in Resources */,
+				F4F7B66955BB94497DBE4945 /* 2k_sun.jpg in Resources */,
+				B102ACC9C9CE0E2AE5CCDF28 /* 2k_uranus.jpg in Resources */,
+				D98A03288E1CC8513ECBB452 /* 2k_venus_atmosphere.jpg in Resources */,
+				29CDD6F847F32F7BA75164A3 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		33C2B013BE45D46D20937DB2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3719CBD299CB0CBB398519C0 /* Astronomy.swift in Sources */,
+				1E98F0976F88B944A3B24E33 /* BodyNode.swift in Sources */,
+				7A70F182D136AC12C05E808F /* CelestialBody.swift in Sources */,
+				8008E9A08B7F609B8B88D5F8 /* EarthOrbitStage.swift in Sources */,
+				8972C288E62CE182A26ABD71 /* EarthRotationStage.swift in Sources */,
+				0DC8D75BF2EA4EA357368A31 /* ExplorerView.swift in Sources */,
+				D91BB7DE261637B323F04A44 /* HomeView.swift in Sources */,
+				F5F546D8373F67C6467327C0 /* Lesson.swift in Sources */,
+				4A007EEB01074E14C693C9AB /* LessonScaffold.swift in Sources */,
+				230C3E5BCE496135693869AF /* OrbitLessonView.swift in Sources */,
+				B7E311249D5B6E7D67B8C675 /* RotationLessonView.swift in Sources */,
+				915C463CF5D0DE4642374F09 /* SceneAssets.swift in Sources */,
+				EB6DE42203FCAAE97AB36312 /* SeasonsLessonView.swift in Sources */,
+				7E453D5511D3F6E50FA61A9F /* Shaders.metal in Sources */,
+				61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */,
+				A8A28FB8991483DD9E255989 /* SolarSystemStage.swift in Sources */,
+				CBBC75103EDDC42F8D8E2EAF /* Stage.swift in Sources */,
+				353B142AA7C46DB0D2AC430D /* StageChrome.swift in Sources */,
+				7CD30221CF9CD8017A94AEA8 /* StageController.swift in Sources */,
+				C7D3426F27B63C6B20554DD5 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3FA5EE0960C3149DE1297715 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		8C58EA079CDEAEE6350B3B13 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Solar Explorer";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Solar Explorer uses the camera to place the Sun and planets in your room with augmented reality.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.scienceforkids.solarexplorer;
+				PRODUCT_MODULE_NAME = SolarExplorer;
+				PRODUCT_NAME = "Solar Explorer";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BA745246D80385C3DC743FA7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Solar Explorer";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Solar Explorer uses the camera to place the Sun and planets in your room with augmented reality.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.scienceforkids.solarexplorer;
+				PRODUCT_MODULE_NAME = SolarExplorer;
+				PRODUCT_NAME = "Solar Explorer";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F698CC9FF6BBAEDECF6D8E4F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3FD778BAB303F694F71E4A70 /* Build configuration list for PBXProject "SolarExplorer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F698CC9FF6BBAEDECF6D8E4F /* Debug */,
+				3FA5EE0960C3149DE1297715 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C66FDFA25CF792801997EDED /* Build configuration list for PBXNativeTarget "SolarExplorer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8C58EA079CDEAEE6350B3B13 /* Debug */,
+				BA745246D80385C3DC743FA7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7C3A9CFDA00E2253270C086F /* Project object */;
+}
