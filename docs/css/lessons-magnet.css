@@ -1,0 +1,23 @@
+/* Styles for lesson widgets in this group. */
+
+/* Earth's Magnetic Field: a labelled on/off switch filling one row (the iPhone app's Toggle row). */
+.magnet-switch {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 44px; padding: 0 12px;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.07);
+  font-size: 15px; font-weight: 800; text-align: left; white-space: nowrap;
+}
+.magnet-switch > span:first-of-type { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.magnet-switch-track {
+  flex: none; position: relative; width: 51px; height: 31px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.2);
+  transition: background 0.2s ease;
+}
+.magnet-switch-track::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease;
+}
+.magnet-switch[aria-checked="true"] .magnet-switch-track { background: var(--tint); }
+.magnet-switch[aria-checked="true"] .magnet-switch-track::after { transform: translateX(20px); }
+@media (hover: hover) { .magnet-switch:hover { background: rgba(255, 255, 255, 0.11); } }

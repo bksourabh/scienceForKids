@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Science for Kids</title>
+  <meta name="description" content="Explore the solar system and the universe in interactive 3D: planets, seasons, galaxies, black holes and more, with lessons and quizzes for kids.">
+  <meta name="theme-color" content="#04060f">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="Science for Kids">
+  <meta property="og:description" content="Explore the solar system and the universe in interactive 3D, with lessons and quizzes.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/lessons-earth.css">
+  <link rel="stylesheet" href="css/lessons-magnet.css">
+  <link rel="stylesheet" href="css/lessons-galaxies.css">
+  <link rel="stylesheet" href="css/lessons-deepspace.css">
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.min.js" } }
+  </script>
+  <link rel="modulepreload" href="js/main.js">
+</head>
+<body>
+  <div id="backdrop" aria-hidden="true"></div>
+  <div id="app"></div>
+  <noscript>
+    <p style="color: #fff; font-family: system-ui, sans-serif; padding: 2rem; text-align: center;">
+      Science for Kids needs JavaScript to show its 3D scenes. Please switch it on and reload.
+    </p>
+  </noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

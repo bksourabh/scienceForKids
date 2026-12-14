@@ -1,0 +1,104 @@
+/* Styles for lesson widgets in this group. */
+
+/* Rotation: the sky as seen from the pin (lessons/rotation.js). */
+
+.sky-view {
+  position: relative;
+  height: 118px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #05071f;
+}
+.sky-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+.sky-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.sky-readout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 7px 10px;
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.5), 0 0 6px rgba(0, 0, 0, 0.35);
+}
+.sky-clock { font-size: 17px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.sky-caption { font-size: 12px; font-weight: 700; line-height: 1.25; opacity: 0.9; }
+.sky-compass {
+  position: absolute;
+  top: 91.6%;
+  transform: translate(-50%, -50%);
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Seasons: city pills, readout and the daylight chart (lessons/seasons.js). */
+
+.city-picker {
+  display: flex;
+  gap: 6px;
+  margin: 0 -4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.city-picker::-webkit-scrollbar { display: none; }
+.chip.city-chip {
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 12px;
+  line-height: 1.15;
+}
+.city-name { font-size: 13.5px; font-weight: 800; }
+.city-latitude { font-size: 10.5px; font-weight: 700; opacity: 0.7; }
+
+/* Docked at the side there is room (and often no touch screen to swipe with): show every city. */
+@media (min-width: 720px) and (min-aspect-ratio: 5/4) {
+  .city-picker { flex-wrap: wrap; margin: 0; overflow: visible; }
+  .chip.city-chip { flex: 1 0 auto; height: 40px; padding: 0 10px; }
+}
+
+.season-readout { display: flex; flex-direction: column; gap: 8px; }
+.season-readout .w-row:first-child { gap: 6px; }
+.season-readout .w-row:has(> .circle-button) { gap: 10px; }
+.season-block { display: flex; flex-direction: column; gap: 2px; }
+.season-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.season-date { flex: none; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.season-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+.daylight-chart {
+  display: block;
+  width: 100%;
+  height: 84px;
+  border-radius: 6px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+}
+.daylight-chart:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+/* Short phones: give a little height back to the scene. */
+@media (max-height: 700px) and (max-aspect-ratio: 5/4) {
+  .sky-view { height: 98px; }
+  .daylight-chart { height: 70px; }
+}

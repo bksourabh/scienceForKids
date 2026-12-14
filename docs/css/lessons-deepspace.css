@@ -1,0 +1,5 @@
+/* Styles for lesson widgets in this group (the Big Bang, Nebulae, Black holes). */
+
+/* Tiles whose long values shrink to fit instead of being cut off (see js/lessons/deepSpaceTiles.js).
+   A fixed line height keeps the tile the same height whatever the text size. */
+.stat-tile.ds-fit .stat-value { line-height: 20.8px; }
