@@ -15,6 +15,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
     case milkyWay
     case andromeda
     case nebula
+    case stars
     case blackHole
 
     var id: String { rawValue }
@@ -22,7 +23,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
     var topic: ScienceTopic {
         switch self {
         case .orbit, .rotation, .seasons, .magnet: .solarSystem
-        case .bigBang, .galaxies, .milkyWay, .andromeda, .nebula, .blackHole: .universe
+        case .bigBang, .galaxies, .milkyWay, .andromeda, .nebula, .stars, .blackHole: .universe
         }
     }
 
@@ -42,6 +43,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .milkyWay: "Our Home, the Milky Way"
         case .andromeda: "Andromeda and Our Neighbours"
         case .nebula: "Nebulae: Where Stars Are Born"
+        case .stars: "Stars and Their Life Cycles"
         case .blackHole: "Black Holes"
         }
     }
@@ -57,6 +59,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .milkyWay: "The Milky Way"
         case .andromeda: "Andromeda"
         case .nebula: "Nebulae"
+        case .stars: "Life of a Star"
         case .blackHole: "Black Holes"
         }
     }
@@ -72,6 +75,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .milkyWay: "Find our place among hundreds of billions of stars."
         case .andromeda: "Meet the galaxy next door, and see what may happen when it arrives."
         case .nebula: "Colourful clouds where stars are born and where they end."
+        case .stars: "How stars are born, shine for ages, and end as embers or explosions."
         case .blackHole: "Places where gravity is so strong that not even light gets out."
         }
     }
@@ -87,6 +91,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .milkyWay: "house.fill"
         case .andromeda: "binoculars.fill"
         case .nebula: "cloud.fill"
+        case .stars: "star.fill"
         case .blackHole: "circle.circle.fill"
         }
     }
@@ -102,6 +107,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .milkyWay: [Theme.mint, Color(red: 0.15, green: 0.6, blue: 0.6)]
         case .andromeda: [Theme.violet, Color(red: 0.4, green: 0.3, blue: 0.9)]
         case .nebula: [Theme.rose, Color(red: 0.75, green: 0.3, blue: 0.8)]
+        case .stars: [Color(red: 1, green: 0.88, blue: 0.45), Color(red: 1, green: 0.55, blue: 0.2)]
         case .blackHole: [Color(red: 1, green: 0.62, blue: 0.3), Color(red: 0.7, green: 0.22, blue: 0.12)]
         }
     }
@@ -224,6 +230,19 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
                            text: "When a star like our Sun runs out of fuel, it gently puffs its outer layers into space as a glowing shell. This is called a planetary nebula, though it has nothing to do with planets."),
                 LessonStep(title: "Exploding stars",
                            text: "Giant stars end with a huge explosion called a supernova. The Crab Nebula is the wreck of one seen in the year 1054. That scattered material makes new stars and planets, so you are made of stardust!"),
+            ]
+        case .stars:
+            [
+                LessonStep(title: "What is a star?",
+                           text: "A star is a giant ball of hot, glowing gas. Deep inside, it squeezes hydrogen into helium. This is called fusion, and it makes the star's light and heat. Our Sun is a star, and the nearest one to us."),
+                LessonStep(title: "Colour tells you the heat",
+                           text: "Stars come in different colours. Red stars are the coolest, yellow ones like our Sun are in the middle, and blue stars are the hottest. Big blue stars use up their fuel quickly. Pick a star to compare."),
+                LessonStep(title: "A star is born",
+                           text: "Every star begins inside a cold cloud of gas and dust called a nebula. Gravity pulls a clump of gas into a ball. The ball gets hotter and hotter until fusion switches on, and a new star begins to shine."),
+                LessonStep(title: "The life of our Sun",
+                           text: "A star like our Sun shines steadily for about 10 billion years. Ours is about halfway through. Later it will swell into a red giant, puff its outer layers into space and leave a small, hot core called a white dwarf."),
+                LessonStep(title: "Giant stars live fast",
+                           text: "A star much heavier than the Sun burns out in a few million years. It swells into a red supergiant and then explodes as a supernova. What remains is a tiny neutron star or a black hole. The explosion spreads the material that makes new stars and planets."),
             ]
         case .blackHole:
             [

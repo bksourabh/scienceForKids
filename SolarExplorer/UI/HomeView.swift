@@ -87,6 +87,7 @@ struct HomeView: View {
         case .lesson(.milkyWay): MilkyWayLessonView()
         case .lesson(.andromeda): AndromedaLessonView()
         case .lesson(.nebula): NebulaLessonView()
+        case .lesson(.stars): StarsLessonView()
         case .lesson(.blackHole): BlackHoleLessonView()
         case .quiz(let topic): QuizView(topic: topic)
         }

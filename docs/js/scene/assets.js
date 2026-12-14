@@ -180,6 +180,35 @@ const SUN = COMMON + /* glsl */`
   }
 `;
 
+// Any star: the Sun's churning surface in a colour of its own (red dwarf, blue giant, ...).
+const STAR = COMMON + /* glsl */`
+  uniform sampler2D map;
+  uniform float time;
+  uniform vec3 tint;
+  void main() {
+    float t = time;
+    vec3 N = normalize(vNormalW);
+    vec3 V = normalize(cameraPosition - vPosW);
+    float ndv = abs(dot(N, V));
+
+    vec2 p = vUv * vec2(16.0, 8.0);
+    vec2 warp = vec2(fbm(p + vec2(t * 0.11, t * 0.07)), fbm(p + vec2(-t * 0.09, t * 0.05) + 7.3)) - 0.5;
+    vec3 tex = texture2D(map, vUv + warp * 0.012).rgb;
+    float cells = fbm(p * 3.0 + warp * 2.0 + vec2(0.0, t * 0.16));
+
+    // The Sun's picture gives the pattern of light and dark; the colour comes from the tint.
+    float pattern = dot(tex, vec3(0.5, 0.4, 0.1));
+    vec3 color = tint * (0.35 + 0.8 * pattern) * (0.8 + 0.75 * cells);
+    // The brightest patches run towards white, as glowing-hot things do.
+    color = mix(color, vec3(1.0), sat(pattern * cells - 0.42) * 0.6);
+
+    color *= mix(0.6, 1.12, pow(ndv, 0.55));
+    color += tint * pow(1.0 - ndv, 2.5) * 0.25;
+    gl_FragColor = vec4(color * 1.25, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
 const CORONA = COMMON + /* glsl */`
   uniform float time;
   uniform float discFraction;
@@ -260,6 +289,11 @@ export function atmosphereMaterial(tint, limb) {
 
 export function sunMaterial() {
   return shader(SUN, { map: { value: texture('2k_sun') }, time: SHARED.time });
+}
+
+/** A star's surface in any colour; change `material.uniforms.tint.value` to recolour it. */
+export function starMaterial(tint) {
+  return shader(STAR, { map: { value: texture('2k_sun') }, time: SHARED.time, tint: { value: col(tint).clone() } });
 }
 
 export function coronaMaterial(discFraction) {

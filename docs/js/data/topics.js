@@ -19,7 +19,7 @@ export const TOPICS = [
   {
     id: 'universe',
     title: 'The Universe',
-    summary: 'Travel beyond the planets to galaxies, nebulae, black holes and the Big Bang.',
+    summary: 'Travel beyond the planets to stars, galaxies, nebulae, black holes and the Big Bang.',
     introduction: 'From the first moment of time to the galaxy next door: explore the biggest things there are.',
     footnote: 'These scenes are models built to show the ideas. Sizes, distances and times are squeezed so everything fits.',
     hasExplorer: false,

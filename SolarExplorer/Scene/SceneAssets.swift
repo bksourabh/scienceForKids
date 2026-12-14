@@ -64,6 +64,21 @@ enum SceneAssets {
         return material
     }
 
+    /// A star's surface in any colour; see `starSurface` in Shaders.metal. Set `custom.value` to `starTint` to recolour it.
+    static func starMaterial(tint: SIMD3<Float>) -> any Material {
+        guard var material = shaderMaterial("starSurface"), let map = texture("2k_sun") else {
+            return UnlitMaterial(color: UIColor(tint))
+        }
+        material.baseColor = .init(tint: .white, texture: .init(map))
+        material.custom.value = starTint(tint)
+        return material
+    }
+
+    /// A star colour as `starSurface` wants it. The shader works in linear light, like the picture it tints.
+    static func starTint(_ colour: SIMD3<Float>) -> SIMD4<Float> {
+        SIMD4(pow(colour.x, 2.2), pow(colour.y, 2.2), pow(colour.z, 2.2), 0)
+    }
+
     static func coronaMaterial(discFraction: Float) -> any Material {
         guard var material = shaderMaterial("coronaSurface") else {
             return UnlitMaterial(color: .clear)

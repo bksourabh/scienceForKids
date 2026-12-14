@@ -18,5 +18,6 @@ export const LESSON_MODULES = {
   milkyWay: () => import('./milkyWay.js'),
   andromeda: () => import('./andromeda.js'),
   nebula: () => import('./nebula.js'),
+  stars: () => import('./stars.js'),
   blackHole: () => import('./blackHole.js'),
 };

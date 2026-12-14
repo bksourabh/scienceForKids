@@ -19,7 +19,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
     var summary: String {
         switch self {
         case .solarSystem: "Meet the Sun and planets, then find out why we have days, nights and seasons."
-        case .universe: "Travel beyond the planets to galaxies, nebulae, black holes and the Big Bang."
+        case .universe: "Travel beyond the planets to stars, galaxies, nebulae, black holes and the Big Bang."
         }
     }
 

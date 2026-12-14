@@ -348,6 +348,133 @@ struct NebulaLessonView: View {
     }
 }
 
+// MARK: - Stars and their life cycles
+
+struct StarsLessonView: View {
+    @StateObject private var controller = StageController(stage: StarLifeStage())
+    @State private var step = UserDefaults.standard.integer(forKey: "startStep")
+    @State private var isPlaying = false
+    @State private var kind = StarLifeStage.Kind.sunLike
+    @State private var path = StarLifeStage.Path.sunLike
+
+    private var stage: StarLifeStage { controller.stage as! StarLifeStage }
+
+    var body: some View {
+        LessonScaffold(lesson: .stars, controller: controller, step: $step, arSubject: "the star") {
+            switch step {
+            case 0:
+                HStack(spacing: 8) {
+                    StatTile(label: "Made of", value: "Hydrogen and helium", symbol: "atom", tint: Theme.gold)
+                    StatTile(label: "Nearest star", value: "The Sun", symbol: "sun.max.fill", tint: Theme.sky)
+                }
+            case 1:
+                VStack(spacing: 10) {
+                    ChipPicker(items: StarLifeStage.Kind.allCases, selection: $kind, tint: Theme.gold) { name(of: $0) }
+                    HStack(spacing: 8) {
+                        StatTile(label: "Surface heat", value: heat, symbol: "thermometer.medium", tint: Theme.ember)
+                        StatTile(label: "Lives for", value: lifetime, symbol: "hourglass", tint: Theme.sky)
+                    }
+                }
+            default:
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { _ in
+                    lifeWidget(time: stage.time)
+                }
+            }
+        }
+        .onChange(of: step, initial: true) { _, value in configure(step: value) }
+        .onChange(of: isPlaying) { _, value in stage.isPlaying = value }
+        .onChange(of: kind) { _, value in if step == 1 { stage.showcase = value } }
+        .onChange(of: path) { _, value in stage.path = value }
+        .onAppear { controller.verticalBias = 0.2 }
+    }
+
+    private func lifeWidget(time: Double) -> some View {
+        let now = stageOfLife(at: time)
+        return VStack(spacing: 10) {
+            ChipPicker(items: StarLifeStage.Path.allCases, selection: $path, tint: Theme.gold) {
+                $0 == .sunLike ? "Star like the Sun" : "Giant star"
+            }
+            HStack(spacing: 8) {
+                StatTile(label: "The star is a", value: now.name, symbol: "star.fill", tint: Theme.gold)
+                StatTile(label: "This lasts about", value: now.lasts, symbol: "hourglass", tint: Theme.sky)
+            }
+            HStack(spacing: 12) {
+                PlayButton(isPlaying: $isPlaying)
+                VStack(spacing: 2) {
+                    Slider(value: Binding(get: { time }, set: { stage.time = $0 }), in: 0...1)
+                        .tint(Theme.gold)
+                        .accessibilityLabel("Time in the star's life")
+                        .accessibilityValue(now.name)
+                    SliderScale(labels: ["Birth", "Shining", "The end"])
+                }
+            }
+        }
+    }
+
+    private func name(of kind: StarLifeStage.Kind) -> String {
+        switch kind {
+        case .redDwarf: "Red dwarf"
+        case .sunLike: "Like the Sun"
+        case .blueGiant: "Blue giant"
+        }
+    }
+
+    private var heat: String {
+        switch kind {
+        case .redDwarf: "3,000 °C"
+        case .sunLike: "5,500 °C"
+        case .blueGiant: "20,000 °C or more"
+        }
+    }
+
+    private var lifetime: String {
+        switch kind {
+        case .redDwarf: "Trillions of years"
+        case .sunLike: "10 billion years"
+        case .blueGiant: "A few million years"
+        }
+    }
+
+    /// What the star is at a point in its life, and about how long that lasts.
+    private func stageOfLife(at time: Double) -> (name: String, lasts: String) {
+        let phase = StarLifeStage.phase(of: path, at: time)
+        switch (path, phase) {
+        case (_, .cloud): return ("Cloud of gas", "Millions of years")
+        case (.sunLike, .protostar): return ("Protostar", "50 million years")
+        case (.sunLike, .main): return ("Yellow star", "10 billion years")
+        case (.sunLike, .giant): return ("Red giant", "1 billion years")
+        case (.sunLike, .ending): return ("Planetary nebula", "10,000 years")
+        case (.sunLike, .remnant): return ("White dwarf", "Billions of years")
+        case (.massive, .protostar): return ("Protostar", "100,000 years")
+        case (.massive, .main): return ("Blue giant", "10 million years")
+        case (.massive, .giant): return ("Red supergiant", "1 million years")
+        case (.massive, .ending): return ("Supernova!", "A few weeks")
+        case (.massive, .remnant): return ("Neutron star", "Billions of years")
+        }
+    }
+
+    private func configure(step: Int) {
+        let times = [0.42, 0.42, 0, 0.3, 0.26]
+        path = step == 4 ? .massive : .sunLike
+        stage.path = path
+        isPlaying = step >= 2
+        stage.isPlaying = isPlaying
+        stage.playUntil = step == 2 ? 0.42 : 1
+        stage.time = times[min(step, times.count - 1)]
+        if step == 1 { kind = .sunLike }
+        stage.showcase = step == 1 ? .sunLike : nil
+
+        let base = stage.defaultPose
+        switch step {
+        case 0: controller.setPose(yaw: base.yaw, pitch: base.pitch, distance: 1.0)
+        case 1: controller.setPose(yaw: 0.7, pitch: 0.15, distance: 1.3)
+        case 2: controller.setPose(yaw: -0.3, pitch: 0.2, distance: 2.4)
+        case 3: controller.setPose(yaw: base.yaw, pitch: base.pitch, distance: base.distance)
+        default: controller.setPose(yaw: 0.8, pitch: 0.25, distance: 3.0)
+        }
+    }
+}
+
 // MARK: - Black holes
 
 struct BlackHoleLessonView: View {

@@ -173,6 +173,41 @@ void sunSurface(realitykit::surface_parameters params)
     params.surface().set_emissive_color(half3(color * 1.25));
 }
 
+// MARK: Star of any colour
+
+// The Sun's churning surface in a colour of its own (red dwarf, blue giant, ...).
+// custom.xyz = the star's colour.
+[[visible]]
+void starSurface(realitykit::surface_parameters params)
+{
+    float2 uv = params.geometry().uv0();
+    uv.y = 1.0 - uv.y;
+    float t = params.uniforms().time();
+    float3 tint = params.uniforms().custom_parameter().xyz;
+
+    float3 N = normalize(params.geometry().normal());
+    float3 V = normalize(params.geometry().view_direction());
+    float ndv = abs(dot(N, V));
+
+    float2 p = uv * float2(16.0, 8.0);
+    float2 warp = float2(fbm(p + float2(t * 0.11, t * 0.07)),
+                         fbm(p + float2(-t * 0.09, t * 0.05) + 7.3)) - 0.5;
+    float3 tex = float3(params.textures().base_color().sample(mapSampler, uv + warp * 0.012).rgb);
+    float cells = fbm(p * 3.0 + warp * 2.0 + float2(0.0, t * 0.16));
+
+    // The Sun's picture gives the pattern of light and dark; the colour comes from the tint.
+    float pattern = dot(tex, float3(0.5, 0.4, 0.1));
+    float3 color = tint * (0.35 + 0.8 * pattern) * (0.8 + 0.75 * cells);
+    // The brightest patches run towards white, as glowing-hot things do.
+    color = mix(color, float3(1.0), saturate(pattern * cells - 0.42) * 0.6);
+
+    color *= mix(0.6, 1.12, pow(ndv, 0.55));
+    color += tint * pow(1.0 - ndv, 2.5) * 0.25;
+
+    params.surface().set_base_color(half3(0.0));
+    params.surface().set_emissive_color(half3(color * 1.25));
+}
+
 // Camera-facing quad behind the Sun: corona glow with slow streamers.
 // custom.x = fraction of the quad's half-size covered by the Sun's disc.
 [[visible]]

@@ -13,8 +13,8 @@ around them in an interactive 3D view, and teaches four lessons step by step:
 3. **Seasons and daylight** – how the tilt changes sunrise and sunset times through the year, for different cities.
 4. **Earth's magnetic field** – field lines, why a compass points north, the solar wind and auroras.
 
-The second topic, **The Universe**, has six lessons, each a 3D scene that also works in AR:
-the Big Bang, galaxies, the Milky Way, Andromeda and our neighbours, nebulae, and black holes.
+The second topic, **The Universe**, has seven lessons, each a 3D scene that also works in AR:
+the Big Bang, galaxies, the Milky Way, Andromeda and our neighbours, nebulae, stars and their life cycles, and black holes.
 
 Each topic has a **quiz** that draws 8 multiple-choice questions from a bank covering its lessons.
 

@@ -1,4 +1,4 @@
-// The universe, lesson 6 — black holes. A port of BlackHoleLessonView (UniverseLessonViews.swift).
+// The universe, lesson 7 — black holes. A port of BlackHoleLessonView (UniverseLessonViews.swift).
 import { BlackHoleStage } from '../scene/deepSpaceStages.js';
 import { slider, sliderWithScale, row, column, TINT } from '../ui/widgets.js';
 import { fitTile } from './deepSpaceTiles.js';

@@ -222,6 +222,24 @@ enum Quiz {
               answer: "Hydrogen gas lit up by hot young stars", wrong: ["Red paint", "Fire burning in space", "Light from Mars"],
               why: "Hot young stars make the hydrogen around them glow."),
 
+        // The Universe — stars
+        Entry(lesson: .stars, prompt: "What makes a star shine?",
+              answer: "Fusion: squeezing hydrogen into helium",
+              wrong: ["Burning wood and coal", "Light bouncing off planets", "Lightning inside clouds"],
+              why: "Deep inside a star, hydrogen is squeezed into helium. That gives out light and heat."),
+        Entry(lesson: .stars, prompt: "Which colour of star is the hottest?",
+              answer: "Blue", wrong: ["Red", "Yellow", "Orange"],
+              why: "Red stars are the coolest and blue stars are the hottest. Our yellow Sun is in between."),
+        Entry(lesson: .stars, prompt: "What pulls a cloud of gas together to make a star?",
+              answer: "Gravity", wrong: ["Wind", "Magnets", "Sunlight"],
+              why: "Gravity pulls a clump of gas into a ball that heats up until it starts to shine."),
+        Entry(lesson: .stars, prompt: "What will our Sun become near the end of its life?",
+              answer: "A red giant, then a white dwarf", wrong: ["A black hole", "A new planet", "A comet"],
+              why: "The Sun will swell into a red giant, shed its outer layers and leave a white dwarf."),
+        Entry(lesson: .stars, prompt: "Which stars live the longest?",
+              answer: "Small, cool red stars", wrong: ["Giant blue stars", "The brightest stars", "All stars live equally long"],
+              why: "Small stars use their fuel slowly and can shine for trillions of years. Giant stars burn out in a few million."),
+
         // The Universe — black holes
         Entry(lesson: .blackHole, prompt: "Why does a black hole look black?",
               answer: "Not even light can escape from it", wrong: ["It is covered in dark dust", "It is very cold", "It is painted by shadows"],

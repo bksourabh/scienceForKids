@@ -13,11 +13,11 @@ const _m = new THREE.Matrix4(), _p = v3(), _s = v3();
 // These bring the two in line (fitted to screenshots of the app); the Swift numbers stay as written.
 // `gain` is a power applied to the strength, `spread` a factor on the falloff, `saturation` a power
 // on the colour. Glows that pile up many deep (the nebulae) need less of a lift than single ones.
-const SINGLE_GLOW = { gain: 0.55, spread: 0.7, saturation: 1.5 };
-const PILED_GLOW = { gain: 0.75, spread: 0.8, saturation: 1.3 };
+export const SINGLE_GLOW = { gain: 0.55, spread: 0.7, saturation: 1.5 };
+export const PILED_GLOW = { gain: 0.75, spread: 0.8, saturation: 1.3 };
 
 /** `assets.glowSprite` with the Swift colour ([r, g, b]) and numbers, matched to the iPhone's look. */
-function glowSprite(size, colour, { strength = 1, falloff = 2, core = 0 } = {}, look = SINGLE_GLOW) {
+export function glowSprite(size, colour, { strength = 1, falloff = 2, core = 0 } = {}, look = SINGLE_GLOW) {
   return assets.glowSprite(size, colour.map(c => Math.pow(c, look.saturation)),
     { strength: Math.pow(strength, look.gain), falloff: falloff * look.spread, core });
 }
