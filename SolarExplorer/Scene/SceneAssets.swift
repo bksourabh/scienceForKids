@@ -91,6 +91,24 @@ enum SceneAssets {
         return material
     }
 
+    /// Soft round glow for a quad; see `glowSurface` in Shaders.metal.
+    static func glowMaterial(_ color: UIColor, strength: Float = 1, falloff: Float = 2, core: Float = 0) -> any Material {
+        guard var material = shaderMaterial("glowSurface") else { return glow(color, alpha: 0.25) }
+        material.emissiveColor = .init(color: color)
+        material.blending = .transparent(opacity: 1.0)
+        material.writesDepth = false
+        material.faceCulling = .none
+        material.custom.value = SIMD4(strength, falloff, core, 0)
+        return material
+    }
+
+    /// Unlit colour for path tubes, visible from both sides.
+    static func line(_ color: UIColor) -> UnlitMaterial {
+        var material = UnlitMaterial(color: color)
+        material.faceCulling = .none
+        return material
+    }
+
     private static func fallbackMaterial(_ name: String) -> any Material {
         var material = UnlitMaterial(color: .white)
         if let map = texture(name) { material.color = .init(tint: .white, texture: .init(map)) }
@@ -141,6 +159,34 @@ enum SceneAssets {
         return sky
     }
 
+    private static let unitQuad = MeshResource.generatePlane(width: 1, height: 1)
+    private static let unitFloorQuad = MeshResource.generatePlane(width: 1, depth: 1)
+    private static let unitBall = MeshResource.generateSphere(radius: 1)
+
+    /// Upright glowing quad; add it to `Stage.billboards` so it faces the camera.
+    static func glowSprite(size: Float, color: UIColor, strength: Float = 1, falloff: Float = 2, core: Float = 0) -> ModelEntity {
+        let sprite = ModelEntity(mesh: unitQuad, materials: [glowMaterial(color, strength: strength, falloff: falloff, core: core)])
+        sprite.scale = SIMD3(repeating: size)
+        return sprite
+    }
+
+    /// The same glow lying flat in the XZ plane.
+    static func glowDisc(size: Float, color: UIColor, strength: Float = 1, falloff: Float = 2, core: Float = 0) -> ModelEntity {
+        let disc = ModelEntity(mesh: unitFloorQuad, materials: [glowMaterial(color, strength: strength, falloff: falloff, core: core)])
+        disc.scale = SIMD3(repeating: size)
+        return disc
+    }
+
+    /// A far-off galaxy seen as a small tilted smudge of light.
+    static func miniGalaxy(size: Float, generator: inout SeededGenerator) -> ModelEntity {
+        let tints = [UIColor(SIMD3(0.78, 0.86, 1)), UIColor(SIMD3(1, 0.93, 0.78)), UIColor(SIMD3(1, 0.8, 0.6)), UIColor(SIMD3(0.9, 0.9, 1))]
+        let galaxy = ModelEntity(mesh: unitBall, materials: [glow(tints[Int(generator.next() * 3.99)])])
+        galaxy.scale = SIMD3(size, size * 0.3, size)
+        let axis = simd_normalize(SIMD3(Float(generator.next()) - 0.5, Float(generator.next()) - 0.5, Float(generator.next()) - 0.5) + SIMD3(0, 0.01, 0))
+        galaxy.orientation = simd_quatf(angle: Float(generator.next()) * 2 * .pi, axis: axis)
+        return galaxy
+    }
+
     /// Camera-facing text label; add the returned entity to `Stage.billboards`.
     static func label(_ text: String, size: CGFloat = 0.016, color: UIColor = .white, weight: UIFont.Weight = .semibold) -> Entity {
         let base = UIFont.systemFont(ofSize: size, weight: weight)
@@ -184,6 +230,69 @@ enum SceneAssets {
             }
         }
         var descriptor = MeshDescriptor(name: "tube")
+        descriptor.positions = MeshBuffer(positions)
+        descriptor.normals = MeshBuffer(normals)
+        descriptor.primitives = .triangles(indices)
+        return (try? MeshResource.generate(from: [descriptor])) ?? .generateBox(size: 0.001)
+    }
+
+    /// Many stars in one mesh. Each is a tiny octahedron so it reads as a point from any side.
+    static func starCloud(_ stars: [(position: SIMD3<Float>, size: Float)]) -> MeshResource {
+        var positions: [SIMD3<Float>] = []
+        var indices: [UInt32] = []
+        positions.reserveCapacity(stars.count * 6)
+        indices.reserveCapacity(stars.count * 24)
+        let faces: [UInt32] = [0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5]
+        for star in stars {
+            let base = UInt32(positions.count)
+            let p = star.position, r = star.size
+            positions += [p + SIMD3(r, 0, 0), p - SIMD3(r, 0, 0), p + SIMD3(0, r, 0),
+                          p - SIMD3(0, r, 0), p + SIMD3(0, 0, r), p - SIMD3(0, 0, r)]
+            indices += faces.map { base + $0 }
+        }
+        var descriptor = MeshDescriptor(name: "starCloud")
+        descriptor.positions = MeshBuffer(positions)
+        descriptor.primitives = .triangles(indices)
+        return (try? MeshResource.generate(from: [descriptor])) ?? .generateBox(size: 0.001)
+    }
+
+    /// Thin tubes that follow arbitrary paths, all in one mesh. Draw with face culling off.
+    static func polyTubes(_ paths: [[SIMD3<Float>]], thickness: Float, sides: Int = 5) -> MeshResource {
+        var positions: [SIMD3<Float>] = []
+        var normals: [SIMD3<Float>] = []
+        var indices: [UInt32] = []
+        for path in paths where path.count > 1 {
+            let base = UInt32(positions.count)
+            var normal = SIMD3<Float>(0, 1, 0)
+            for i in path.indices {
+                let tangent = simd_normalize(path[min(i + 1, path.count - 1)] - path[max(i - 1, 0)])
+                if i == 0 {
+                    let reference: SIMD3<Float> = abs(tangent.y) < 0.9 ? SIMD3(0, 1, 0) : SIMD3(1, 0, 0)
+                    normal = simd_normalize(simd_cross(tangent, reference))
+                } else {
+                    // Carry the previous frame along the curve so the tube never twists.
+                    let projected = normal - tangent * simd_dot(normal, tangent)
+                    if simd_length(projected) > 1e-5 { normal = simd_normalize(projected) }
+                }
+                let binormal = simd_cross(tangent, normal)
+                for j in 0..<sides {
+                    let angle = 2 * Float.pi * Float(j) / Float(sides)
+                    let n = normal * cos(angle) + binormal * sin(angle)
+                    positions.append(path[i] + n * thickness)
+                    normals.append(n)
+                }
+            }
+            for i in 0..<(path.count - 1) {
+                for j in 0..<sides {
+                    let a = base + UInt32(i * sides + j)
+                    let b = base + UInt32(i * sides + (j + 1) % sides)
+                    let c = base + UInt32((i + 1) * sides + j)
+                    let d = base + UInt32((i + 1) * sides + (j + 1) % sides)
+                    indices += [a, c, b, b, c, d]
+                }
+            }
+        }
+        var descriptor = MeshDescriptor(name: "polyTubes")
         descriptor.positions = MeshBuffer(positions)
         descriptor.normals = MeshBuffer(normals)
         descriptor.primitives = .triangles(indices)

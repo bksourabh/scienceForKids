@@ -221,3 +221,23 @@ void ringSurface(realitykit::surface_parameters params)
     params.surface().set_emissive_color(half3(float3(tex.rgb) * lit));
     params.surface().set_opacity(tex.a * half(0.95));
 }
+
+// MARK: Soft glow (galaxy cores, nebula gas, hot discs)
+
+// A round glow on a quad that fades to nothing at the edge.
+// Emissive colour constant = tint. custom.x = strength, custom.y = falloff sharpness,
+// custom.z = how much the centre whitens.
+[[visible]]
+void glowSurface(realitykit::surface_parameters params)
+{
+    float2 uv = params.geometry().uv0() - 0.5;
+    float4 custom = params.uniforms().custom_parameter();
+    float d = saturate(length(uv) * 2.0);
+    float fall = pow(1.0 - d, max(custom.y, 0.1));
+    float3 tint = float3(params.material_constants().emissive_color());
+    float3 color = mix(tint, float3(1.0), saturate(custom.z * fall * fall));
+
+    params.surface().set_base_color(half3(0.0));
+    params.surface().set_emissive_color(half3(color));
+    params.surface().set_opacity(half(saturate(fall * custom.x)));
+}

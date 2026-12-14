@@ -9,29 +9,39 @@
 /* Begin PBXBuildFile section */
 		0DC8D75BF2EA4EA357368A31 /* ExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3852E544FA445CF908A3CBE /* ExplorerView.swift */; };
 		0EB3FBE98DA59043F38FB59A /* 2k_earth_clouds.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AFDEDC6AC8654C95B6E778F3 /* 2k_earth_clouds.jpg */; };
+		1198BB615E88B9AA47A4A042 /* MagneticFieldStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77ED875556DAC111B3D57F06 /* MagneticFieldStage.swift */; };
 		13FF270088D17E6FDA2AE5BC /* 2k_jupiter.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7130748731D7275229ED04F8 /* 2k_jupiter.jpg */; };
 		1E98F0976F88B944A3B24E33 /* BodyNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3DABB10787BE0C636C02882 /* BodyNode.swift */; };
 		230C3E5BCE496135693869AF /* OrbitLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */; };
 		29CDD6F847F32F7BA75164A3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2048DFE962B24065B43CF7ED /* Assets.xcassets */; };
 		353B142AA7C46DB0D2AC430D /* StageChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1499AC61A869119F0DA1D9 /* StageChrome.swift */; };
+		36C7BD92E546503F8F50D776 /* GalaxyNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA365951551BB46567352075 /* GalaxyNode.swift */; };
 		3719CBD299CB0CBB398519C0 /* Astronomy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978AC5327C61A44B6612FB67 /* Astronomy.swift */; };
 		3FCCAF9DCC9B5C3C96A54DD2 /* 2k_neptune.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 28AB019EE2F0A4284D3F2801 /* 2k_neptune.jpg */; };
 		4117D08E7CB4DD0125C8F7DD /* 2k_mars.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB55086D30946220A055CB90 /* 2k_mars.jpg */; };
 		4A007EEB01074E14C693C9AB /* LessonScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61507D10DE9E8C873C14B65 /* LessonScaffold.swift */; };
 		5370DCE23FEB14E8F037A4CF /* 2k_saturn_ring_alpha.png in Resources */ = {isa = PBXBuildFile; fileRef = F4FE28072DD98ACAFA20D9B2 /* 2k_saturn_ring_alpha.png */; };
 		61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */; };
+		6FA570EB974174618512D133 /* ScienceTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB501687C927265E8732337D /* ScienceTopic.swift */; };
 		704FCA42D67E778A48A4B29D /* 2k_mercury.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FF5BE751030BEF4F66CEE8C6 /* 2k_mercury.jpg */; };
 		7A2CD352DA2B0B24B8126E12 /* 2k_earth_daymap.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C6BE66DCCC3F407AD0B2D176 /* 2k_earth_daymap.jpg */; };
 		7A70F182D136AC12C05E808F /* CelestialBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB0AA5BA0CCCE300059C1966 /* CelestialBody.swift */; };
 		7CD30221CF9CD8017A94AEA8 /* StageController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E88ACD997D9C02235D1F00 /* StageController.swift */; };
 		7E453D5511D3F6E50FA61A9F /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */; };
+		7FC824004260F641636477BA /* UniverseLessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF138C888C156243D91B5C7 /* UniverseLessonViews.swift */; };
 		8008E9A08B7F609B8B88D5F8 /* EarthOrbitStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */; };
+		8682F5B6B3A3E5052E0F6FD4 /* MagneticFieldLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C34DAF57034F0F21D00E12E2 /* MagneticFieldLessonView.swift */; };
 		8972C288E62CE182A26ABD71 /* EarthRotationStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3E4DB6BD70E0D91DF04CF8 /* EarthRotationStage.swift */; };
+		8DD929A2B127C144F0617565 /* QuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B22E940F05713427A22CD10 /* QuizView.swift */; };
+		8F6C0918ECD48DEBDC923353 /* GalaxyStages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61090D4089F721312779179C /* GalaxyStages.swift */; };
 		9110969C5BBD121C49F1C432 /* 2k_moon.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CD561A143FFF8D5D898BD7C5 /* 2k_moon.jpg */; };
 		915C463CF5D0DE4642374F09 /* SceneAssets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D0A1860C9DCBE14B87213A5 /* SceneAssets.swift */; };
+		9B6051311B6DC31EC27D6E69 /* TopicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 786A7E5A7150D3769C1579B4 /* TopicView.swift */; };
 		A8A28FB8991483DD9E255989 /* SolarSystemStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6BF555BF25825C32A3836BF /* SolarSystemStage.swift */; };
 		B102ACC9C9CE0E2AE5CCDF28 /* 2k_uranus.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FD85E190508BF85161221169 /* 2k_uranus.jpg */; };
+		B2A44A8E38C764E1C252F167 /* Quiz.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFE85471769FC1742B9C06C /* Quiz.swift */; };
 		B7E311249D5B6E7D67B8C675 /* RotationLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 974DADD9D46E14A13AD33C44 /* RotationLessonView.swift */; };
+		BC6561767F1CFEF03BA438B0 /* DeepSpaceStages.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD8FAE7EE9E4E06D52BB523C /* DeepSpaceStages.swift */; };
 		C11C14008C7A7B6A733A45F5 /* 2k_earth_nightmap.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 62134968D23B3583A906CDA2 /* 2k_earth_nightmap.jpg */; };
 		C7D3426F27B63C6B20554DD5 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868BAC6C086FA45146788604 /* Theme.swift */; };
 		CBBC75103EDDC42F8D8E2EAF /* Stage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FAB740FE8C652FA9719FB94 /* Stage.swift */; };
@@ -48,15 +58,19 @@
 		2048DFE962B24065B43CF7ED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarExplorerApp.swift; sourceTree = "<group>"; };
 		28AB019EE2F0A4284D3F2801 /* 2k_neptune.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_neptune.jpg; sourceTree = "<group>"; };
+		2B22E940F05713427A22CD10 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
 		2D0A1860C9DCBE14B87213A5 /* SceneAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneAssets.swift; sourceTree = "<group>"; };
 		2D605CF5200B3B187E881498 /* 2k_sun.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_sun.jpg; sourceTree = "<group>"; };
 		345001CBC24BA2D1ABDE1B60 /* 2k_stars_milky_way.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_stars_milky_way.jpg; sourceTree = "<group>"; };
 		3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitLessonView.swift; sourceTree = "<group>"; };
 		4A161675AD44780A56733E61 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		61090D4089F721312779179C /* GalaxyStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalaxyStages.swift; sourceTree = "<group>"; };
 		62134968D23B3583A906CDA2 /* 2k_earth_nightmap.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_nightmap.jpg; sourceTree = "<group>"; };
 		621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthOrbitStage.swift; sourceTree = "<group>"; };
 		7130748731D7275229ED04F8 /* 2k_jupiter.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_jupiter.jpg; sourceTree = "<group>"; };
-		71C3D374D07F7F4F269A8741 /* SolarExplorer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SolarExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		71C3D374D07F7F4F269A8741 /* Solar Explorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Solar Explorer.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		77ED875556DAC111B3D57F06 /* MagneticFieldStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticFieldStage.swift; sourceTree = "<group>"; };
+		786A7E5A7150D3769C1579B4 /* TopicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicView.swift; sourceTree = "<group>"; };
 		7F1329A2875BC29EFE17F2EA /* Lesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lesson.swift; sourceTree = "<group>"; };
 		857FE34D99EE54C8433B673E /* SeasonsLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonsLessonView.swift; sourceTree = "<group>"; };
 		868BAC6C086FA45146788604 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -68,8 +82,14 @@
 		AB55086D30946220A055CB90 /* 2k_mars.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_mars.jpg; sourceTree = "<group>"; };
 		AFDEDC6AC8654C95B6E778F3 /* 2k_earth_clouds.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_clouds.jpg; sourceTree = "<group>"; };
 		B6BF555BF25825C32A3836BF /* SolarSystemStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarSystemStage.swift; sourceTree = "<group>"; };
+		BCF138C888C156243D91B5C7 /* UniverseLessonViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniverseLessonViews.swift; sourceTree = "<group>"; };
+		BCFE85471769FC1742B9C06C /* Quiz.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quiz.swift; sourceTree = "<group>"; };
+		BD8FAE7EE9E4E06D52BB523C /* DeepSpaceStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSpaceStages.swift; sourceTree = "<group>"; };
 		C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		C34DAF57034F0F21D00E12E2 /* MagneticFieldLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticFieldLessonView.swift; sourceTree = "<group>"; };
 		C6BE66DCCC3F407AD0B2D176 /* 2k_earth_daymap.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_daymap.jpg; sourceTree = "<group>"; };
+		CA365951551BB46567352075 /* GalaxyNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalaxyNode.swift; sourceTree = "<group>"; };
+		CB501687C927265E8732337D /* ScienceTopic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceTopic.swift; sourceTree = "<group>"; };
 		CC3E4DB6BD70E0D91DF04CF8 /* EarthRotationStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthRotationStage.swift; sourceTree = "<group>"; };
 		CD561A143FFF8D5D898BD7C5 /* 2k_moon.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_moon.jpg; sourceTree = "<group>"; };
 		D3852E544FA445CF908A3CBE /* ExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerView.swift; sourceTree = "<group>"; };
@@ -102,8 +122,12 @@
 			isa = PBXGroup;
 			children = (
 				E3DABB10787BE0C636C02882 /* BodyNode.swift */,
+				BD8FAE7EE9E4E06D52BB523C /* DeepSpaceStages.swift */,
 				621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */,
 				CC3E4DB6BD70E0D91DF04CF8 /* EarthRotationStage.swift */,
+				CA365951551BB46567352075 /* GalaxyNode.swift */,
+				61090D4089F721312779179C /* GalaxyStages.swift */,
+				77ED875556DAC111B3D57F06 /* MagneticFieldStage.swift */,
 				2D0A1860C9DCBE14B87213A5 /* SceneAssets.swift */,
 				C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */,
 				B6BF555BF25825C32A3836BF /* SolarSystemStage.swift */,
@@ -126,6 +150,8 @@
 			children = (
 				978AC5327C61A44B6612FB67 /* Astronomy.swift */,
 				EB0AA5BA0CCCE300059C1966 /* CelestialBody.swift */,
+				BCFE85471769FC1742B9C06C /* Quiz.swift */,
+				CB501687C927265E8732337D /* ScienceTopic.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -133,7 +159,7 @@
 		8ADEDFADC09FB1638747C88F /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				71C3D374D07F7F4F269A8741 /* SolarExplorer.app */,
+				71C3D374D07F7F4F269A8741 /* Solar Explorer.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -143,9 +169,11 @@
 			children = (
 				7F1329A2875BC29EFE17F2EA /* Lesson.swift */,
 				E61507D10DE9E8C873C14B65 /* LessonScaffold.swift */,
+				C34DAF57034F0F21D00E12E2 /* MagneticFieldLessonView.swift */,
 				3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */,
 				974DADD9D46E14A13AD33C44 /* RotationLessonView.swift */,
 				857FE34D99EE54C8433B673E /* SeasonsLessonView.swift */,
+				BCF138C888C156243D91B5C7 /* UniverseLessonViews.swift */,
 			);
 			path = Lessons;
 			sourceTree = "<group>";
@@ -192,8 +220,10 @@
 			children = (
 				D3852E544FA445CF908A3CBE /* ExplorerView.swift */,
 				4A161675AD44780A56733E61 /* HomeView.swift */,
+				2B22E940F05713427A22CD10 /* QuizView.swift */,
 				FA1499AC61A869119F0DA1D9 /* StageChrome.swift */,
 				868BAC6C086FA45146788604 /* Theme.swift */,
+				786A7E5A7150D3769C1579B4 /* TopicView.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -216,7 +246,7 @@
 			packageProductDependencies = (
 			);
 			productName = SolarExplorer;
-			productReference = 71C3D374D07F7F4F269A8741 /* SolarExplorer.app */;
+			productReference = 71C3D374D07F7F4F269A8741 /* Solar Explorer.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -285,15 +315,23 @@
 				3719CBD299CB0CBB398519C0 /* Astronomy.swift in Sources */,
 				1E98F0976F88B944A3B24E33 /* BodyNode.swift in Sources */,
 				7A70F182D136AC12C05E808F /* CelestialBody.swift in Sources */,
+				BC6561767F1CFEF03BA438B0 /* DeepSpaceStages.swift in Sources */,
 				8008E9A08B7F609B8B88D5F8 /* EarthOrbitStage.swift in Sources */,
 				8972C288E62CE182A26ABD71 /* EarthRotationStage.swift in Sources */,
 				0DC8D75BF2EA4EA357368A31 /* ExplorerView.swift in Sources */,
+				36C7BD92E546503F8F50D776 /* GalaxyNode.swift in Sources */,
+				8F6C0918ECD48DEBDC923353 /* GalaxyStages.swift in Sources */,
 				D91BB7DE261637B323F04A44 /* HomeView.swift in Sources */,
 				F5F546D8373F67C6467327C0 /* Lesson.swift in Sources */,
 				4A007EEB01074E14C693C9AB /* LessonScaffold.swift in Sources */,
+				8682F5B6B3A3E5052E0F6FD4 /* MagneticFieldLessonView.swift in Sources */,
+				1198BB615E88B9AA47A4A042 /* MagneticFieldStage.swift in Sources */,
 				230C3E5BCE496135693869AF /* OrbitLessonView.swift in Sources */,
+				B2A44A8E38C764E1C252F167 /* Quiz.swift in Sources */,
+				8DD929A2B127C144F0617565 /* QuizView.swift in Sources */,
 				B7E311249D5B6E7D67B8C675 /* RotationLessonView.swift in Sources */,
 				915C463CF5D0DE4642374F09 /* SceneAssets.swift in Sources */,
+				6FA570EB974174618512D133 /* ScienceTopic.swift in Sources */,
 				EB6DE42203FCAAE97AB36312 /* SeasonsLessonView.swift in Sources */,
 				7E453D5511D3F6E50FA61A9F /* Shaders.metal in Sources */,
 				61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */,
@@ -302,6 +340,8 @@
 				353B142AA7C46DB0D2AC430D /* StageChrome.swift in Sources */,
 				7CD30221CF9CD8017A94AEA8 /* StageController.swift in Sources */,
 				C7D3426F27B63C6B20554DD5 /* Theme.swift in Sources */,
+				9B6051311B6DC31EC27D6E69 /* TopicView.swift in Sources */,
+				7FC824004260F641636477BA /* UniverseLessonViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -375,9 +415,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Solar Explorer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Science for Kids";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Solar Explorer uses the camera to place the Sun and planets in your room with augmented reality.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Science for Kids uses the camera to place the Sun and planets in your room with augmented reality.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
@@ -406,9 +446,9 @@
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Solar Explorer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Science for Kids";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Solar Explorer uses the camera to place the Sun and planets in your room with augmented reality.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Science for Kids uses the camera to place the Sun and planets in your room with augmented reality.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;

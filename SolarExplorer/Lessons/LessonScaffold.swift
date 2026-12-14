@@ -22,7 +22,7 @@ struct LessonScaffold<Widget: View>: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 10) {
-                StageTopBar(title: lesson.shortTitle, subtitle: "Topic \(lesson.number)", controller: controller)
+                StageTopBar(title: lesson.shortTitle, subtitle: "Lesson \(lesson.number)", controller: controller)
                 if controller.mode == .ar && controller.arPhase == .placed {
                     ARGuidance(controller: controller, subject: arSubject)
                 }

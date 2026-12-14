@@ -103,7 +103,7 @@ struct ARGuidance: View {
                 }
             case .cameraDenied:
                 notice(symbol: "camera.fill", title: "Camera access is off",
-                       message: "To put \(subject) in your room, allow camera access for Solar Explorer in Settings.",
+                       message: "To put \(subject) in your room, allow camera access for Science for Kids in Settings.",
                        button: "Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }

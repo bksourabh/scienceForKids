@@ -122,5 +122,6 @@ struct City: Identifiable, Hashable {
         City(name: "London", latitude: 51.5, longitude: -0.1),
         City(name: "Tromsø", latitude: 69.65, longitude: 18.96),
         City(name: "Sydney", latitude: -33.87, longitude: 151.2),
+        City(name: "Melbourne", latitude: -37.81, longitude: 144.96),
     ]
 }
