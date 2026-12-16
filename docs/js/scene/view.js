@@ -80,6 +80,8 @@ export class StageView {
     this.lastFocusPoint = v3();
     /** While a planet is selected the camera keeps the Sun behind it, so the day side stays in view. */
     this.sunRelative = false;
+    /** When set, the camera keeps its back to open space and faces this object instead (the Space Station over Earth). */
+    this.awayFrom = null;
     this.yawBase = 0;
 
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -120,10 +122,11 @@ export class StageView {
       this.focusObject = focus.object;
       this.targetPose.distance = focus.distance;
       this.sunRelative = id !== 'sun' && !!this.stage.sun;
+      this.awayFrom = focus.awayFrom || null;
       this.yawBase = this.sunRelative ? this._sunYaw() : 0;
       this.pose.yaw = wrap(effectiveYaw - this.yawBase);
-      this.targetPose.yaw = this.sunRelative ? 0.55 : this.pose.yaw;
-      if (this.sunRelative) this.targetPose.pitch = 0.22;
+      this.targetPose.yaw = this.sunRelative ? focus.yaw ?? 0.55 : this.pose.yaw;
+      if (this.sunRelative) this.targetPose.pitch = focus.pitch ?? 0.22;
     } else {
       this.focusObject = null;
       this.sunRelative = false;
@@ -196,9 +199,13 @@ export class StageView {
     return this.focusObject ? this.focusObject.getWorldPosition(out) : out.set(0, 0, 0);
   }
 
-  /** Yaw that puts the camera on the line from the focused body towards the Sun. */
+  /** Yaw that puts the camera on the line from the focused body towards the Sun (or straight away from `awayFrom`). */
   _sunYaw() {
     if (!this.stage.sun) return 0;
+    if (this.awayFrom) {
+      this.awayFrom.getWorldPosition(_s).sub(this._rawFocusPoint(_p));
+      return Math.atan2(-_s.x, -_s.z);
+    }
     this.stage.sun.root.getWorldPosition(_s).sub(this._rawFocusPoint(_p));
     return Math.atan2(_s.x, _s.z);
   }
@@ -374,6 +381,7 @@ export class StageView {
     ray.setFromCamera(ndc, this.camera);
     const candidates = this.stage.bodies.map(node => ({ id: node.body.id, object: node.root, radius: Math.max(node.radius * 1.25, 0.022) }));
     if (this.stage.sun) candidates.push({ id: 'sun', object: this.stage.sun.root, radius: this.stage.sun.radius * 1.1 });
+    candidates.push(...this.stage.pickTargets());
     let best = null, bestDistance = Infinity;
     const sphere = new THREE.Sphere();
     for (const candidate of candidates) {

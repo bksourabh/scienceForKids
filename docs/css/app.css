@@ -499,13 +499,15 @@ body.immersive #backdrop { display: none; }
     radial-gradient(circle 9px at 30% 26%, rgba(255, 255, 255, 0.55), transparent),
     radial-gradient(circle 30px at 32% 30%, var(--tint), color-mix(in srgb, var(--tint) 75%, transparent) 50%, color-mix(in srgb, var(--tint) 22%, transparent));
 }
+.chip-icon { display: grid; place-items: center; width: 20px; height: 20px; color: var(--tint); }
+.body-chip.selected .chip-icon { color: #000; }
 .orb.glow { box-shadow: 0 0 8px color-mix(in srgb, var(--tint) 80%, transparent); }
 
 .body-card {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: calc(66px + var(--safe-bottom));
+  bottom: calc(var(--picker-height, 60px) + 6px);
   max-width: 520px;
   max-height: 58%;
   margin: 0 auto;
@@ -520,7 +522,10 @@ body.immersive #backdrop { display: none; }
 }
 .body-card::-webkit-scrollbar { display: none; }
 @media (min-width: 720px) and (min-aspect-ratio: 5/4) {
-  .body-card { left: auto; right: 16px; width: min(380px, 44vw); max-height: calc(100% - 150px); margin: 0; }
+  .body-card { left: auto; right: 16px; width: min(380px, 44vw); max-height: calc(100% - 90px - var(--picker-height, 60px)); margin: 0; }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  .body-picker { flex-wrap: wrap; justify-content: center; }
 }
 .body-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .body-card h2 { font-size: 26px; font-weight: 900; line-height: 1.15; }

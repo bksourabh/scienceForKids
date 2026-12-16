@@ -15,6 +15,8 @@ document.getElementById('backdrop').append(twinkleLayer());
 
 let disposeCurrent = () => {};
 let currentPath = null;
+/** Set by the screen on show: called when only the ?query part of the address changes. */
+let queryChanged = null;
 const scrollPositions = new Map();
 
 function parse() {
@@ -41,15 +43,22 @@ function setQuery(values) {
 
 async function render() {
   const { path, query } = parse();
-  if (path === currentPath) return;   // only the query changed
+  // The query as it is now: it can change while a screen's code is still being fetched.
+  const latest = () => parse().query;
+  if (path === currentPath) {
+    // Only the query changed (an edited address, or a link to another step of the same lesson).
+    queryChanged?.(query);
+    return;
+  }
   if (currentPath !== null) scrollPositions.set(currentPath, window.scrollY);
   currentPath = path;
   disposeCurrent();
   disposeCurrent = () => {};
+  queryChanged = null;
   app.replaceChildren();
 
   const [, section, id] = path.split('/');
-  const context = { id, navigate, setQuery };
+  const context = { id, navigate, setQuery, onQuery: handler => { queryChanged = handler; } };
   let title = 'Science for Kids';
   let immersive = false;
 
@@ -61,18 +70,18 @@ async function render() {
     immersive = true;
     const { explorerScreen } = await import('./ui/explorer.js');
     if (currentPath !== path) return;
-    disposeCurrent = explorerScreen(app, { ...context, body: query.get('body') });
+    disposeCurrent = explorerScreen(app, { ...context, body: latest().get('body') });
   } else if (section === 'lesson' && lessonById(id)) {
     title = `${lessonById(id).title} · Science for Kids`;
     immersive = true;
     const { lessonScreen } = await import('./ui/lesson.js');
     if (currentPath !== path) return;
-    disposeCurrent = lessonScreen(app, { ...context, step: Number(query.get('step')) || 0 });
+    disposeCurrent = lessonScreen(app, { ...context, step: Number(latest().get('step')) || 0 });
   } else if (section === 'quiz' && topicById(id)) {
     title = `${topicById(id).quizTitle} · Science for Kids`;
     const { quizScreen } = await import('./ui/quiz.js');
     if (currentPath !== path) return;
-    disposeCurrent = quizScreen(app, { ...context, demo: Number(query.get('demo')) || 0 });
+    disposeCurrent = quizScreen(app, { ...context, demo: Number(latest().get('demo')) || 0 });
   } else {
     if (path !== '/') history.replaceState(null, '', '#/');
     currentPath = '/';

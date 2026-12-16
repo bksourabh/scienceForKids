@@ -96,6 +96,32 @@ void planetSurface(realitykit::surface_parameters params)
     params.surface().set_emissive_color(half3(color));
 }
 
+// Spacecraft and asteroids: plain colour, sunlight from a point, and a soft fill so the shaded side can still be seen.
+// custom_parameter(): xyz = the Sun's position (world space), w = shine (0...1 for spacecraft, negative for rock)
+// material emissive colour constant = paint colour
+[[visible]]
+void craftSurface(realitykit::surface_parameters params)
+{
+    float4 custom = params.uniforms().custom_parameter();
+    float3 L = normalize(custom.xyz - params.geometry().world_position());
+    float3 N = normalize(params.geometry().normal());
+    float3 V = normalize(params.geometry().view_direction());
+    float3 tint = float3(params.material_constants().emissive_color());
+    float ndl = saturate(dot(N, L));
+    float ndv = abs(dot(N, V));
+
+    float3 color;
+    if (custom.w < 0.0) {
+        color = tint * (0.1 + 0.08 * ndv + 1.1 * ndl);
+    } else {
+        color = tint * (0.12 + 0.42 * ndv + 0.75 * ndl);
+        float glint = pow(saturate(dot(N, normalize(L + V))), 36.0);
+        color += mix(tint, float3(1.0), 0.4) * custom.w * (glint * 0.7 + pow(1.0 - ndv, 3.0) * 0.12);
+    }
+    params.surface().set_base_color(half3(0.0));
+    params.surface().set_emissive_color(half3(color));
+}
+
 // Cloud layer: a slightly larger sphere, opacity taken from the cloud map.
 [[visible]]
 void cloudSurface(realitykit::surface_parameters params)

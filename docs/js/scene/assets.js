@@ -257,6 +257,30 @@ const GLOW = COMMON + /* glsl */`
   }
 `;
 
+// Spacecraft and asteroids: plain colour, sunlight from a point, and a soft fill so the shaded side can still be seen.
+const CRAFT = COMMON + /* glsl */`
+  uniform vec3 tint;
+  uniform vec3 sunPosition;
+  uniform float shine;   // 0...1 for spacecraft, negative for rock
+  void main() {
+    vec3 L = normalize(sunPosition - vPosW);
+    vec3 N = normalize(vNormalW);
+    vec3 V = normalize(cameraPosition - vPosW);
+    float ndl = sat(dot(N, L));
+    float ndv = abs(dot(N, V));
+    vec3 color;
+    if (shine < 0.0) {
+      color = tint * (0.1 + 0.08 * ndv + 1.1 * ndl);
+    } else {
+      color = tint * (0.12 + 0.42 * ndv + 0.75 * ndl);
+      float glint = pow(sat(dot(N, normalize(L + V))), 36.0);
+      color += mix(tint, vec3(1.0), 0.4) * shine * (glint * 0.7 + pow(1.0 - ndv, 3.0) * 0.12);
+    }
+    gl_FragColor = vec4(color, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
 function shader(fragmentShader, uniforms, options = {}) {
   return new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader, uniforms, ...options });
 }
@@ -304,6 +328,11 @@ export function coronaMaterial(discFraction) {
 export function ringMaterial() {
   return shader(RING, { map: { value: texture('2k_saturn_ring_alpha') }, sunDir: sunDirUniform() },
     { ...TRANSPARENT, side: THREE.DoubleSide });
+}
+
+/** Painted metal (`shine` 0...1) or bare rock (`shine` below 0), lit by a Sun at the centre of the stage. */
+export function craftMaterial(color, shine) {
+  return shader(CRAFT, { tint: { value: col(color).clone() }, sunPosition: { value: v3() }, shine: { value: shine } });
 }
 
 /** Flat unlit colour (Swift: SceneAssets.glow). `color` is anything `col()` accepts. */

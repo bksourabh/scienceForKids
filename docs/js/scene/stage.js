@@ -68,9 +68,15 @@ export class Stage {
     }
   }
 
+  /** Extra things that can be tapped: { id, object, radius }. */
+  pickTargets() { return []; }
+
   node(id) { return this.bodies.find(n => n.body.id === id) || null; }
 
-  /** What the camera should look at, and from how far, for a selected body. */
+  /**
+   * What the camera should look at, and from how far, for a selected body. Optional `yaw` and `pitch`
+   * give the angle; yaw is measured from the line to the Sun, or away from the object `awayFrom`.
+   */
   focus(id) {
     if (id === 'sun' && this.sun) return { object: this.sun.root, distance: this.sun.radius * 7 };
     const node = this.node(id);

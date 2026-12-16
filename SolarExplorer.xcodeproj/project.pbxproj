@@ -22,6 +22,7 @@
 		4A007EEB01074E14C693C9AB /* LessonScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61507D10DE9E8C873C14B65 /* LessonScaffold.swift */; };
 		5370DCE23FEB14E8F037A4CF /* 2k_saturn_ring_alpha.png in Resources */ = {isa = PBXBuildFile; fileRef = F4FE28072DD98ACAFA20D9B2 /* 2k_saturn_ring_alpha.png */; };
 		616AB95FFA0612016ACC8757 /* StarLifeStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3726ED98E721ABD68289B94C /* StarLifeStage.swift */; };
+		5BACE0B7EC75000000000002 /* SpaceObjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000001 /* SpaceObjects.swift */; };
 		61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */; };
 		6FA570EB974174618512D133 /* ScienceTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB501687C927265E8732337D /* ScienceTopic.swift */; };
 		704FCA42D67E778A48A4B29D /* 2k_mercury.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FF5BE751030BEF4F66CEE8C6 /* 2k_mercury.jpg */; };
@@ -64,6 +65,7 @@
 		2D605CF5200B3B187E881498 /* 2k_sun.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_sun.jpg; sourceTree = "<group>"; };
 		345001CBC24BA2D1ABDE1B60 /* 2k_stars_milky_way.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_stars_milky_way.jpg; sourceTree = "<group>"; };
 		3726ED98E721ABD68289B94C /* StarLifeStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarLifeStage.swift; sourceTree = "<group>"; };
+		5BACE0B7EC75000000000001 /* SpaceObjects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceObjects.swift; sourceTree = "<group>"; };
 		3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitLessonView.swift; sourceTree = "<group>"; };
 		4A161675AD44780A56733E61 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		61090D4089F721312779179C /* GalaxyStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalaxyStages.swift; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 				8FAB740FE8C652FA9719FB94 /* Stage.swift */,
 				A8E88ACD997D9C02235D1F00 /* StageController.swift */,
 				3726ED98E721ABD68289B94C /* StarLifeStage.swift */,
+				5BACE0B7EC75000000000001 /* SpaceObjects.swift */,
 			);
 			path = Scene;
 			sourceTree = "<group>";
@@ -343,6 +346,7 @@
 				353B142AA7C46DB0D2AC430D /* StageChrome.swift in Sources */,
 				7CD30221CF9CD8017A94AEA8 /* StageController.swift in Sources */,
 				616AB95FFA0612016ACC8757 /* StarLifeStage.swift in Sources */,
+				5BACE0B7EC75000000000002 /* SpaceObjects.swift in Sources */,
 				C7D3426F27B63C6B20554DD5 /* Theme.swift in Sources */,
 				9B6051311B6DC31EC27D6E69 /* TopicView.swift in Sources */,
 				7FC824004260F641636477BA /* UniverseLessonViews.swift in Sources */,

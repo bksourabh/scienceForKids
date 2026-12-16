@@ -41,6 +41,8 @@ final class StageController: NSObject, ObservableObject {
     private var lastFocusPoint = SIMD3<Float>.zero
     /// While a planet is selected the camera keeps the Sun behind it, so the day side stays in view.
     private var sunRelative = false
+    /// When set, the camera keeps its back to open space and faces this entity instead (the Space Station over Earth).
+    private weak var awayFrom: Entity?
     private var yawBase: Float = 0
 
     // AR placement
@@ -194,10 +196,11 @@ final class StageController: NSObject, ObservableObject {
             focusEntity = focus.entity
             targetPose.distance = focus.distance
             sunRelative = id != "sun" && stage.sun != nil
+            awayFrom = focus.awayFrom
             yawBase = sunRelative ? sunYaw() : 0
             pose.yaw = StageController.wrap(effectiveYaw - yawBase)
-            targetPose.yaw = sunRelative ? 0.55 : pose.yaw
-            targetPose.pitch = sunRelative ? 0.22 : targetPose.pitch
+            targetPose.yaw = sunRelative ? focus.yaw : pose.yaw
+            targetPose.pitch = sunRelative ? focus.pitch : targetPose.pitch
         } else {
             focusEntity = nil
             sunRelative = false
@@ -245,9 +248,13 @@ final class StageController: NSObject, ObservableObject {
 
     private func currentFocusPoint() -> SIMD3<Float> { lastFocusPoint }
 
-    /// Yaw that puts the camera on the line from the focused body towards the Sun.
+    /// Yaw that puts the camera on the line from the focused body towards the Sun (or straight away from `awayFrom`).
     private func sunYaw() -> Float {
         guard let sun = stage.sun else { return 0 }
+        if let awayFrom {
+            let outward = rawFocusPoint() - awayFrom.position(relativeTo: nil)
+            return atan2(outward.x, outward.z)
+        }
         let toSun = sun.root.position(relativeTo: nil) - rawFocusPoint()
         return atan2(toSun.x, toSun.z)
     }

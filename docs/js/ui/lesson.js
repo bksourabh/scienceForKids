@@ -6,7 +6,7 @@ import { lessonById } from '../data/lessons.js';
 import { lessonNumber } from '../data/topics.js';
 import { LESSON_MODULES } from '../lessons/index.js';
 
-export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery }) {
+export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery, onQuery }) {
   const lesson = lessonById(id);
   if (!lesson) {
     navigate('/');
@@ -24,6 +24,9 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
     if (event.key === 'ArrowLeft') go(-1);
   };
   let go = () => {};
+  /** Show the step named in the address, when it is changed while the lesson is open. */
+  let jump = value => { startStep = value; };
+  onQuery?.(query => jump(Number(query.get('step')) || 0));
 
   LESSON_MODULES[id]().then(module => {
     if (disposed) return;
@@ -84,6 +87,11 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
       if (target < 0) return;
       if (target >= steps.length) back();
       else setStep(target);
+    };
+    jump = value => {
+      const target = Math.min(Math.max(value, 0), steps.length - 1);
+      if (target !== step) setStep(target);
+      else setQuery({ step: step || null });
     };
     previous.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));

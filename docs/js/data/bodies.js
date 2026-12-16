@@ -107,7 +107,7 @@ const list = [
     nightTexture: null,
     cloudTexture: null,
     radius: 0.016,
-    orbitRadius: 0.305,
+    orbitRadius: 0.325,
     periodYears: 1.881,
     spinSeconds: 5.2,
     tiltDegrees: 25.2,
@@ -131,9 +131,9 @@ const list = [
     nightTexture: null,
     cloudTexture: null,
     radius: 0.05,
-    orbitRadius: 0.42,
+    orbitRadius: 0.455,
     periodYears: 11.86,
-    spinSeconds: 2.4,
+    spinSeconds: 2.1,
     tiltDegrees: 3.1,
     atmosphere: [0.5,0.4,0.3],
     tint: "#e6b88c",
@@ -155,9 +155,9 @@ const list = [
     nightTexture: null,
     cloudTexture: null,
     radius: 0.042,
-    orbitRadius: 0.56,
+    orbitRadius: 0.595,
     periodYears: 29.46,
-    spinSeconds: 2.6,
+    spinSeconds: 2.2,
     tiltDegrees: 26.7,
     atmosphere: [0.5,0.42,0.28],
     tint: "#edd194",
@@ -179,9 +179,9 @@ const list = [
     nightTexture: null,
     cloudTexture: null,
     radius: 0.03,
-    orbitRadius: 0.685,
+    orbitRadius: 0.72,
     periodYears: 84.01,
-    spinSeconds: -4.2,
+    spinSeconds: 3.6,
     tiltDegrees: 97.8,
     atmosphere: [0.35,0.7,0.75],
     tint: "#8ce0e6",
@@ -203,9 +203,9 @@ const list = [
     nightTexture: null,
     cloudTexture: null,
     radius: 0.029,
-    orbitRadius: 0.79,
+    orbitRadius: 0.82,
     periodYears: 164.8,
-    spinSeconds: 3.9,
+    spinSeconds: 3.4,
     tiltDegrees: 28.3,
     atmosphere: [0.25,0.42,1],
     tint: "#5280ff",
@@ -241,8 +241,79 @@ const list = [
   },
 ];
 
-export const BODIES = Object.fromEntries(list.map(b => [b.id, b]));
+/** Things to visit that are not globes; scene/spaceObjects.js builds their models. */
+export const OBJECTS = [
+  {
+    id: "asteroidBelt",
+    name: "Asteroid Belt",
+    shortName: "Asteroid Belt",
+    icon: "mountain",
+    kind: "Ring of space rocks",
+    tagline: "Leftovers from long ago",
+    story: "More than a million big rocks circle the Sun between Mars and Jupiter. They were left over when the planets were made. They look crowded here, but really they are so far apart that spacecraft fly straight through.",
+    tint: "#dbb88f",
+    facts: [
+      {"label":"Big rocks","value":"Over 1 million","icon":"mountain"},
+      {"label":"Biggest one","value":"Vesta, 530 km","icon":"ruler"},
+      {"label":"One trip","value":"3 to 6 years","icon":"calendar"},
+      {"label":"All together","value":"Less than Moon","icon":"scale"},
+    ],
+  },
+  {
+    id: "iss",
+    name: "International Space Station",
+    shortName: "Space Station",
+    icon: "house",
+    kind: "Space station",
+    tagline: "A home in space",
+    story: "Astronauts live and work here, floating from room to room. The station races around Earth every 90 minutes, so the crew can see 16 sunrises a day! On a clear night you can spot it as a bright moving dot.",
+    tint: "#9eccff",
+    facts: [
+      {"label":"Above Earth","value":"About 400 km","icon":"arrow-up"},
+      {"label":"One lap","value":"90 minutes","icon":"clock"},
+      {"label":"Speed","value":"28,000 km/h","icon":"gauge"},
+      {"label":"Width","value":"109 m","icon":"ruler"},
+      {"label":"Usual crew","value":"7 people","icon":"users"},
+      {"label":"Lived in since","value":"2000","icon":"calendar"},
+    ],
+  },
+  {
+    id: "webb",
+    name: "James Webb Space Telescope",
+    shortName: "Webb Telescope",
+    icon: "telescope",
+    kind: "Space telescope",
+    tagline: "Our golden eye in space",
+    story: "Webb's giant golden mirror collects infrared light, which our eyes cannot see, from some of the first galaxies. It stays on the night side of Earth, behind a sunshield as big as a tennis court that keeps it icy cold.",
+    tint: "#ffc74d",
+    facts: [
+      {"label":"Mirror","value":"6.5 m, 18 parts","icon":"ruler"},
+      {"label":"From Earth","value":"1.5 million km","icon":"earth"},
+      {"label":"Sunshield","value":"5 thin layers","icon":"layers"},
+      {"label":"Mirror side","value":"−225 °C","icon":"snowflake"},
+      {"label":"Launched","value":"December 2021","icon":"calendar"},
+    ],
+  },
+  {
+    id: "voyager",
+    name: "Voyager 1",
+    shortName: "Voyager 1",
+    icon: "satellite",
+    kind: "Space probe",
+    tagline: "The farthest traveller",
+    story: "Voyager 1 is the farthest thing people have ever sent into space. It flew past Jupiter and Saturn, and now it travels among the stars with a golden record of sounds from Earth. Its twin, Voyager 2, is out there too.",
+    tint: "#b8c7f2",
+    facts: [
+      {"label":"From Earth","value":"26 billion km","icon":"earth"},
+      {"label":"Radio message","value":"Takes 1 day","icon":"satellite"},
+      {"label":"Speed","value":"17 km a second","icon":"gauge"},
+      {"label":"Launched","value":"September 1977","icon":"calendar"},
+    ],
+  },
+];
+
+export const BODIES = Object.fromEntries([...list, ...OBJECTS].map(b => [b.id, b]));
 export const SUN = BODIES.sun, EARTH = BODIES.earth, MOON = BODIES.moon;
 export const PLANETS = list.filter(b => b.id !== 'sun' && b.id !== 'moon');
-/** Sun first, then the planets in order: what the explorer lists. */
-export const ALL_BODIES = [SUN, ...PLANETS];
+/** Sun, planets in order, then the objects: what the explorer lists. */
+export const ALL_BODIES = [SUN, ...PLANETS, ...OBJECTS];

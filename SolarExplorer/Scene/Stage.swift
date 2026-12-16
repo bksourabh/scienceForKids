@@ -36,7 +36,9 @@ class Stage {
     func frame(camera: Transform, labelReference: Float) {
         for label in textLabels where label.isEnabled {
             let distance = simd_distance(camera.translation, label.position(relativeTo: nil))
-            let scale = min(max(distance / labelReference, 0.12), 2.2)
+            // Close up, names grow to about twice the size so they stay easy to read.
+            let steady = distance / labelReference
+            let scale = min(max(steady, min(0.12, steady * 2.2)), 2.2)
             label.setScale(SIMD3(repeating: scale), relativeTo: nil)
         }
         let sunPosition = sun?.root.position(relativeTo: nil) ?? root.position(relativeTo: nil)
@@ -52,11 +54,20 @@ class Stage {
 
     func node(id: String) -> BodyNode? { bodies.first { $0.body.id == id } }
 
-    /// What the virtual camera should look at, and from how far, for a selected body.
-    func focus(for id: String) -> (entity: Entity, distance: Float)? {
-        if id == "sun", let sun { return (sun.root, sun.radius * 7) }
+    /// What the virtual camera should look at, from how far and from which side.
+    struct Focus {
+        var entity: Entity
+        var distance: Float
+        /// Measured from the line to the Sun, or from the line away from `awayFrom` if that is set.
+        var yaw: Float = 0.55
+        var pitch: Float = 0.22
+        var awayFrom: Entity?
+    }
+
+    func focus(for id: String) -> Focus? {
+        if id == "sun", let sun { return Focus(entity: sun.root, distance: sun.radius * 7) }
         guard let node = node(id: id) else { return nil }
-        return (node.root, max(node.radius * 7.5, 0.1))
+        return Focus(entity: node.root, distance: max(node.radius * 7.5, 0.1))
     }
 
     // MARK: Building blocks

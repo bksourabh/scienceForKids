@@ -6,7 +6,8 @@ Interactive science lessons for kids, as an iPhone/iPad app and as a website.
 
 The landing page lists the topics; the first one,
 **Our Solar System**, puts the Sun and planets in your room with augmented reality, lets you fly
-around them in an interactive 3D view, and teaches four lessons step by step:
+around them in an interactive 3D view (along with the asteroid belt, the International Space Station,
+the James Webb Space Telescope and Voyager 1), and teaches four lessons step by step:
 
 1. **Earth's trip around the Sun** – the orbit, the year, speed and distance.
 2. **Spin, sunrise and sunset** – rotation on the axis, day and night, why the Sun rises in the east.
@@ -69,6 +70,7 @@ To add a lesson on the web: add it to `data/lessons.js`, write `lessons/<id>.js`
 ## Notes
 
 - Planet sizes and distances are stylised so everything is visible together; orbital periods keep their real ratios.
+- Spacecraft are drawn enormously oversized, and Voyager 1 far too near. While you visit the Space Station the planets slow down so that it makes its real 16 laps per Earth day.
 - Sunrise/sunset times are "sun-clock" times (noon = Sun highest), without time zones or daylight saving.
 - Planet textures: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0.
 - The website also uses three.js (MIT), Lucide icons (ISC) and the Nunito typeface (OFL); see `docs/THIRD-PARTY-NOTICES.txt`.

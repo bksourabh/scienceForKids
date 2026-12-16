@@ -52,6 +52,7 @@ struct ExplorerView: View {
         .onChange(of: controller.selectedBodyID, initial: true) { _, id in
             controller.verticalBias = id == nil ? 0.04 : 0.2
             stage.isCloseUp = id != nil && controller.mode == .virtual
+            stage.selectedID = id
         }
         .onChange(of: controller.mode) { _, mode in
             stage.isCloseUp = controller.selectedBodyID != nil && mode == .virtual
@@ -105,9 +106,16 @@ struct ExplorerView: View {
                             controller.select(isSelected ? nil : body.id)
                         } label: {
                             HStack(spacing: 7) {
-                                PlanetOrb(color: body.tint, glow: body.id == "sun")
-                                    .frame(width: 20, height: 20)
-                                Text(body.name)
+                                if let symbol = body.symbol {
+                                    Image(systemName: symbol)
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundStyle(isSelected ? Color.black : body.tint)
+                                        .frame(width: 20, height: 20)
+                                } else {
+                                    PlanetOrb(color: body.tint, glow: body.id == "sun")
+                                        .frame(width: 20, height: 20)
+                                }
+                                Text(body.buttonName)
                                     .font(.rounded(15, .bold))
                                     .foregroundStyle(isSelected ? Color.black : Color.white)
                             }

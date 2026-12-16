@@ -6,7 +6,7 @@ import { ALL_BODIES, BODIES } from '../data/bodies.js';
 
 const SPEEDS = [{ value: 0.25, title: 'Slow' }, { value: 1, title: 'Normal' }, { value: 4, title: 'Fast' }, { value: 16, title: 'Super fast' }];
 
-export function explorerScreen(root, { body: startBody = null, navigate, setQuery }) {
+export function explorerScreen(root, { body: startBody = null, navigate, setQuery, onQuery }) {
   const stage = new SolarSystemStage();
   let paused = false, speed = 1;
 
@@ -82,13 +82,28 @@ export function explorerScreen(root, { body: startBody = null, navigate, setQuer
   const chips = new Map();
   for (const body of ALL_BODIES) {
     const chip = h('button', { type: 'button', class: 'body-chip' },
-      h('span', { class: body.id === 'sun' ? 'orb glow' : 'orb', style: { '--tint': body.tint } }),
-      h('span', { text: body.name }));
+      body.icon
+        ? h('span', { class: 'chip-icon', style: { '--tint': body.tint } }, icon(body.icon, { size: 18, strokeWidth: 2.4 }))
+        : h('span', { class: body.id === 'sun' ? 'orb glow' : 'orb', style: { '--tint': body.tint } }),
+      h('span', { text: body.shortName || body.name }));
     chip.addEventListener('click', () => view?.select(view.selectedBodyID === body.id ? null : body.id));
     chips.set(body.id, chip);
     picker.append(chip);
   }
   screen.overlay.append(card, picker);
+
+  // The buttons wrap onto two rows on wide screens, so the card sits on top of however tall they are.
+  const pickerSize = new ResizeObserver(() => {
+    screen.overlay.style.setProperty('--picker-height', `${picker.offsetHeight}px`);
+    screen.measure?.();
+  });
+  pickerSize.observe(picker);
+  // A mouse wheel scrolls the single row sideways.
+  picker.addEventListener('wheel', event => {
+    if (picker.scrollWidth <= picker.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    picker.scrollLeft += event.deltaY;
+  }, { passive: false });
 
   const renderSelection = id => {
     const body = id ? BODIES[id] : null;
@@ -97,6 +112,7 @@ export function explorerScreen(root, { body: startBody = null, navigate, setQuer
       chip.setAttribute('aria-pressed', bodyID === id ? 'true' : 'false');
     }
     stage.isCloseUp = !!body;
+    stage.selectedID = id;
     card.hidden = !body;
     setQuery({ body: id });
     if (body) {
@@ -121,10 +137,17 @@ export function explorerScreen(root, { body: startBody = null, navigate, setQuer
     screen.setPanels([card, picker]);
     view.onSelect = renderSelection;
     if (startBody && BODIES[startBody]) view.select(startBody);
+    // The address was changed while the explorer is open: visit the body it names.
+    onQuery?.(query => {
+      const id = BODIES[query.get('body')] ? query.get('body') : null;
+      if (id !== view.selectedBodyID) view.select(id);
+      else setQuery({ body: id });
+    });
   }
 
   return () => {
     document.removeEventListener('pointerdown', closeMenu);
+    pickerSize.disconnect();
     screen.dispose();
   };
 }

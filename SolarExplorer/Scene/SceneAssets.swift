@@ -100,6 +100,14 @@ enum SceneAssets {
         return material
     }
 
+    /// Painted metal (`shine` 0...1) or bare rock (`shine` below 0); see `craftSurface` in Shaders.metal.
+    static func craftMaterial(_ color: UIColor, shine: Float) -> any Material {
+        guard var material = shaderMaterial("craftSurface") else { return UnlitMaterial(color: color) }
+        material.emissiveColor = .init(color: color)
+        material.custom.value = SIMD4(0, 0, 0, shine)
+        return material
+    }
+
     static func glow(_ color: UIColor, alpha: CGFloat = 1) -> UnlitMaterial {
         var material = UnlitMaterial(color: color.withAlphaComponent(alpha))
         if alpha < 1 { material.blending = .transparent(opacity: .init(floatLiteral: Float(alpha))) }
