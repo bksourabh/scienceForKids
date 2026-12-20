@@ -5,6 +5,7 @@ import { stageScreen } from './stageScreen.js';
 import { lessonById } from '../data/lessons.js';
 import { lessonNumber } from '../data/topics.js';
 import { LESSON_MODULES } from '../lessons/index.js';
+import { narrator, narrationButton } from './narrator.js';
 
 export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery, onQuery }) {
   const lesson = lessonById(id);
@@ -14,7 +15,7 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
   }
   const back = () => navigate(`/topic/${lesson.topic}`);
   let disposed = false;
-  let screen = null, api = null;
+  let screen = null, api = null, listen = null;
   const loading = h('main', { class: 'stage-screen' }, h('div', { class: 'stage-loading', text: 'Loading…' }));
   root.append(loading);
 
@@ -50,13 +51,15 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
     const chevron = icon('chevron-down', { size: 16, strokeWidth: 3 });
     const storyToggle = h('button', { class: 'story-toggle', type: 'button', 'aria-expanded': 'true' }, badge, stepTitle, chevron);
     const text = h('p', { class: 'step-text' });
+    const readAloud = () => narrator.say(`${steps[step].title}\n${steps[step].text}`);
+    listen = narrationButton(readAloud);
     const dots = h('div', { class: 'step-dots', role: 'img', style: { '--tint': lesson.colors[0] } });
     const previous = h('button', { class: 'pill-button ghost', type: 'button', 'aria-label': 'Previous step' }, icon('arrow-left', { size: 18 }));
     const next = h('button', { class: 'pill-button', type: 'button' });
     const panel = h('section', { class: 'lesson-panel glass', 'aria-label': 'Lesson' },
       widget,
       h('div', { class: 'divider' }),
-      h('div', { class: 'story' }, storyToggle, text, h('div', { class: 'step-nav' }, previous, dots, next)));
+      h('div', { class: 'story' }, h('div', { class: 'story-head' }, storyToggle, listen.element), text, h('div', { class: 'step-nav' }, previous, dots, next)));
     screen.overlay.append(panel);
     screen.setPanels([panel]);
 
@@ -83,6 +86,7 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
       void text.offsetWidth;
       text.classList.add('fade-in');
       api?.configure(step);
+      readAloud();
     };
     go = delta => {
       const target = step + delta;
@@ -110,6 +114,7 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
     }
     if (!widget.childNodes.length) panel.classList.add('no-widget');
     screen.measure?.();
+    readAloud();
   }).catch(error => {
     console.error(error);
     if (disposed) return;
@@ -123,6 +128,8 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
   return () => {
     disposed = true;
     window.removeEventListener('keydown', onKey);
+    narrator.stop();
+    listen?.dispose();
     api?.dispose?.();
     screen?.dispose();
     loading.remove();

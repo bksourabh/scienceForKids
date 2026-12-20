@@ -29,20 +29,21 @@ class Stage {
         BodyTag.registerComponent()
     }
 
-    /// Makes every name this much bigger. Scenes seen from far away set it to their camera distance,
-    /// so a name of a given size is as big on screen as it would be from one unit away.
-    var labelScale: Float = 1
-
     /// Advance animation. Called once per rendered frame.
     func update(dt: Float) {}
 
+    /// Name sizes are chosen for a camera this far away. In 3D, scenes whose camera starts farther back
+    /// draw their names that much bigger, so the same size reads the same in every scene.
+    nonisolated static let labelDistance: Float = 1.5
+
     /// Called after `update` with the current camera so view-dependent parts can follow.
-    func frame(camera: Transform, labelReference: Float) {
+    /// Names keep a steady size on screen: `labelScale` times their own size when the camera is `labelReference` away.
+    func frame(camera: Transform, labelReference: Float, labelScale: Float) {
         for label in textLabels where label.isEnabled {
             let distance = simd_distance(camera.translation, label.position(relativeTo: nil))
             // Close up, names grow to about twice the size so they stay easy to read.
             let steady = distance / labelReference
-            let scale = min(max(steady, min(0.12, steady * 2.2)), 2.2)
+            let scale = min(max(steady, min(0.12, steady * 2.2)), 2.2) * labelScale
             label.setScale(SIMD3(repeating: scale), relativeTo: nil)
         }
         let sunPosition = sun?.root.position(relativeTo: nil) ?? root.position(relativeTo: nil)
@@ -97,7 +98,7 @@ class Stage {
 
     @discardableResult
     func addLabel(_ text: String, size: CGFloat = 0.016, color: UIColor = .white, at position: SIMD3<Float>, to parent: Entity? = nil) -> Entity {
-        let label = SceneAssets.label(text, size: size * CGFloat(labelScale), color: color)
+        let label = SceneAssets.label(text, size: size, color: color)
         label.position = position
         (parent ?? root).addChild(label)
         billboards.append(label)

@@ -53,7 +53,9 @@ struct ExplorerView: View {
             controller.verticalBias = id == nil ? 0.04 : 0.2
             stage.isCloseUp = id != nil && controller.mode == .virtual
             stage.selectedID = id
+            if let selected { Narrator.shared.say(selected.narration) } else { Narrator.shared.stop() }
         }
+        .onDisappear { Narrator.shared.stop() }
         .onChange(of: controller.mode) { _, mode in
             stage.isCloseUp = controller.selectedBodyID != nil && mode == .virtual
         }
@@ -148,6 +150,11 @@ struct ExplorerView: View {
     }
 }
 
+private extension CelestialBody {
+    /// What the narrator reads from this body's card.
+    var narration: String { "\(name)\n\(tagline)\n\(story)" }
+}
+
 private struct BodyCard: View {
     let body_: CelestialBody
     let onClose: () -> Void
@@ -167,6 +174,8 @@ private struct BodyCard: View {
                         .foregroundStyle(Theme.secondaryText)
                 }
                 Spacer()
+                NarrationButton(size: 32) { Narrator.shared.say(body_.narration) }
+                    .frame(height: 32)
                 Button(action: onClose) {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .bold))

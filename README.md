@@ -25,6 +25,9 @@ Its scenes are models built to show the ideas: real atoms and particles are far 
 
 Each topic has a **quiz** that draws 8 multiple-choice questions from a bank covering its lessons.
 
+Everything is **read aloud** in a friendly American voice: each lesson step, the explorer's cards, and the quiz questions, answers and explanations.
+The speaker button beside the text stops the voice and switches narration off, or switches it on and reads the screen again; the choice is remembered.
+
 In the app, every scene (the solar system and each lesson) can be switched between **3D** and **AR**.
 The website has the same lessons, scenes and quizzes in 3D; AR is in the app only.
 
@@ -40,7 +43,7 @@ open SolarExplorer.xcodeproj
 - **AR needs a real device.** Select the SolarExplorer target → Signing & Capabilities → choose your Team,
   then run on an iPhone. The Simulator shows the 3D mode and lessons only.
 - `./run.sh <name> [-startRoute topic|universe|quantum|explorer|ar|quiz|universequiz|quantumquiz|<lesson id>] [-startStep n] [-startBody saturn]`
-  builds, launches in the booted Simulator and saves a screenshot to `build/shots/`.
+  builds, launches in the booted Simulator and saves a screenshot to `build/shots/`. Add `-narration NO` to start with the voice off.
 
 ## How it is built
 
@@ -48,11 +51,21 @@ open SolarExplorer.xcodeproj
 | --- | --- |
 | `SolarExplorer/Scene` | RealityKit scenes. `Stage` is a scene that works in both AR and 3D; `StageController` owns the `ARView`, the orbit camera, AR surface finding/placement and gestures. `Shaders.metal` lights every body from the Sun's direction (day/night line, city lights, clouds, atmosphere glow, animated Sun and corona, Saturn's rings). |
 | `SolarExplorer/Lessons` | Step text for every lesson in `Lesson.swift`, shared layout in `LessonScaffold.swift`, and the lesson views. |
-| `SolarExplorer/UI` | Landing page of science topics (`HomeView.swift`), the page for one topic (`TopicView.swift`), quiz, explorer, theme and shared controls. |
+| `SolarExplorer/UI` | Landing page of science topics (`HomeView.swift`), the page for one topic (`TopicView.swift`), quiz, explorer, the narrator (`Narrator.swift`), theme and shared controls. |
 | `SolarExplorer/Model` | Planet facts, the quiz question bank (`Quiz.swift`) and the Sun-angle maths (`Astronomy.swift`) used for sunrise/sunset times. |
 
 To add a science topic: add a case to `ScienceTopic` (`Model/ScienceTopic.swift`).
 To add a lesson: add a case to `Lesson` with its topic, build a `Stage` subclass for its scene, add a view that wraps `LessonScaffold`, and route to it in `HomeView.destination(for:)`. Add its questions to `Quiz.swift`.
+
+## Narration
+
+The voice is recorded ahead of time, so it sounds the same on every phone and browser and works offline in the app.
+`docs/narration/` holds one small sound clip per text (about 670 clips, an hour of speech); the website plays them from there and the app bundles the same folder.
+
+A clip is named after the text it speaks (a checksum of the words), so the app and the website find it without any list,
+and a text that has been reworded can never play its old words: it is silent until it is recorded again.
+After changing any lesson, quiz or explorer text, record the missing clips with `tools/narration/generate.py`
+(see [tools/narration/README.md](tools/narration/README.md)). The voice is [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an open model that runs on your own computer.
 
 ## Web version
 
@@ -67,7 +80,8 @@ cd docs && python3 -m http.server 8000     # then open http://localhost:8000
 | --- | --- |
 | `docs/js/scene` | The three.js port of `SolarExplorer/Scene`: `stage.js` (`Stage`, `BodyNode`, labels), `view.js` (renderer and the orbit camera), `assets.js` (GLSL versions of the Metal shaders, shared meshes) and one file per scene. |
 | `docs/js/lessons` | One module per lesson: builds its stage, its controls, and what each step shows. `index.js` lists them. |
-| `docs/js/ui` | Pages (landing, topic, lesson frame, explorer, quiz) and the controls lessons use (`widgets.js`). |
+| `docs/js/ui` | Pages (landing, topic, lesson frame, explorer, quiz), the narrator (`narrator.js`) and the controls lessons use (`widgets.js`). |
+| `docs/narration` | The narrator's recorded clips (see [Narration](#narration)). |
 | `docs/js/data` | Lesson text, quiz bank and planet facts. `lessons.js`, `quiz-bank.js` and `bodies.js` were generated from the Swift files of the same name, so edit both when the wording changes. |
 
 Addresses are hash routes, e.g. `#/lesson/blackHole?step=2`, `#/explore?body=saturn`, `#/quiz/universe`.

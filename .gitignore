@@ -3,3 +3,5 @@ build/
 DerivedData/
 xcuserdata/
 *.xcuserstate
+tools/narration/.venv/
+__pycache__/

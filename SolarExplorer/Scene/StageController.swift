@@ -313,7 +313,8 @@ final class StageController: NSObject, ObservableObject {
         switch mode {
         case .virtual:
             updateVirtualCamera(dt: dt)
-            stage.frame(camera: camera.transform, labelReference: stage.defaultPose.distance)
+            stage.frame(camera: camera.transform, labelReference: stage.defaultPose.distance,
+                        labelScale: stage.defaultPose.distance / Stage.labelDistance)
         case .ar:
             guard arPhase != .unsupported else { return }
             if arPhase == .cameraDenied {
@@ -327,7 +328,7 @@ final class StageController: NSObject, ObservableObject {
                 holder.scale = SIMD3(repeating: scale)
                 holder.position = SIMD3(0, stage.arLift * scale / stage.arScale, 0)
                 holder.orientation = simd_quatf(angle: arYaw, axis: SIMD3(0, 1, 0))
-                stage.frame(camera: view.cameraTransform, labelReference: 1.1 * stage.labelScale)
+                stage.frame(camera: view.cameraTransform, labelReference: 1.1, labelScale: 1)
             } else {
                 updateReticle(in: view)
             }

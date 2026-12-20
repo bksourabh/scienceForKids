@@ -41,6 +41,12 @@ struct LessonScaffold<Widget: View>: View {
             .animation(.easeInOut(duration: 0.3), value: controller.arPhase)
         }
         .statusBarHidden()
+        .onChange(of: step, initial: true) { readAloud() }
+        .onDisappear { Narrator.shared.stop() }
+    }
+
+    private func readAloud() {
+        Narrator.shared.say("\(steps[step].title)\n\(steps[step].text)")
     }
 
     private var panel: some View {
@@ -56,6 +62,7 @@ struct LessonScaffold<Widget: View>: View {
 
     private var story: some View {
         VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
             Button {
                 withAnimation(.spring(duration: 0.35)) { storyHidden.toggle() }
             } label: {
@@ -78,6 +85,8 @@ struct LessonScaffold<Widget: View>: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(storyHidden ? "Show the explanation" : "Hide the explanation")
+            NarrationButton(read: readAloud)
+            }
 
             if !storyHidden {
                 Text(steps[step].text)

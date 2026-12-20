@@ -15,6 +15,10 @@ targets:
     platform: iOS
     sources:
       - path: SolarExplorer
+      # The narrator's recorded clips, shared with the website.
+      - path: docs/narration
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.scienceforkids.solarexplorer

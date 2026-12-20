@@ -3,6 +3,7 @@ import { h, icon, fill } from './dom.js';
 import { topicById, lessonsOf, lessonNumber } from '../data/topics.js';
 import { lessonById } from '../data/lessons.js';
 import { makeRound, bestScore, saveBestScore, ROUND_LENGTH } from '../data/quiz.js';
+import { narrator, narrationButton } from './narrator.js';
 
 export function quizScreen(root, { id, demo = 0, navigate }) {
   const topic = topicById(id);
@@ -17,10 +18,35 @@ export function quizScreen(root, { id, demo = 0, navigate }) {
   const scoreChip = h('div', { class: 'score-chip' });
   const body = h('div', { class: 'quiz-body' });
   const footer = h('div', { class: 'quiz-footer' });
+
+  const starsFor = () => {
+    const fraction = score / Math.max(questions.length, 1);
+    return fraction >= 0.85 ? 3 : fraction >= 0.6 ? 2 : fraction >= 0.35 ? 1 : 0;
+  };
+  const messageFor = stars => (stars === 3 ? 'Out of this world! You really know your science.'
+    : stars === 2 ? 'Great work, space explorer!' : 'Good try! Every explorer gets better with practice.');
+
+  /** Read what is on screen: the question and its answers, then the explanation, then the result. */
+  const readAloud = () => {
+    if (finished) {
+      narrator.say(messageFor(starsFor()));
+    } else if (picked !== null) {
+      const question = questions[index];
+      narrator.say([picked === question.correctIndex ? "That's right!" : 'Not quite', question.explanation]);
+    } else {
+      const question = questions[index];
+      // Light up each answer while it is being read.
+      narrator.say([question.prompt, ...question.options], {
+        onPart: part => body.querySelectorAll('.quiz-option').forEach((option, i) => option.classList.toggle('reading', i === part - 1)),
+      });
+    }
+  };
+  const listen = narrationButton(readAloud);
+
   const el = h('main', { class: 'page quiz-page' },
     h('header', { class: 'quiz-topbar' },
       h('button', { class: 'circle-button', type: 'button', 'aria-label': 'Close quiz', onclick: back }, icon('x', { size: 18, strokeWidth: 2.6 })),
-      progress, scoreChip),
+      progress, listen.element, scoreChip),
     body, footer);
   root.append(el);
 
@@ -48,6 +74,7 @@ export function quizScreen(root, { id, demo = 0, navigate }) {
     else if (question.lesson && !missed.includes(question.lesson)) missed.push(question.lesson);
     picked = option;
     render();
+    readAloud();
     footer.querySelector('button')?.focus({ preventScroll: true });
     body.querySelector('.feedback')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
@@ -61,6 +88,7 @@ export function quizScreen(root, { id, demo = 0, navigate }) {
       finished = true;
     }
     render(true);
+    readAloud();
   };
 
   const renderQuestion = animate => {
@@ -96,10 +124,8 @@ export function quizScreen(root, { id, demo = 0, navigate }) {
   };
 
   const renderResults = () => {
-    const fraction = score / Math.max(questions.length, 1);
-    const stars = fraction >= 0.85 ? 3 : fraction >= 0.6 ? 2 : fraction >= 0.35 ? 1 : 0;
-    const message = stars === 3 ? 'Out of this world! You really know your science.'
-      : stars === 2 ? 'Great work, space explorer!' : 'Good try! Every explorer gets better with practice.';
+    const stars = starsFor();
+    const message = messageFor(stars);
     const review = lessonsOf(topic).filter(lesson => missed.includes(lesson.id));
     fill(body, h('div', { class: 'quiz-results pop-in' },
       h('div', { class: 'stars', role: 'img', 'aria-label': `${stars} of 3 stars` },
@@ -113,7 +139,7 @@ export function quizScreen(root, { id, demo = 0, navigate }) {
         review.map(lesson => h('a', { class: 'review-link', href: `#/lesson/${lesson.id}`, style: { color: lesson.colors[0] } },
           icon(lesson.icon, { size: 16 }), h('span', { text: `Lesson ${lessonNumber(lesson)} · ${lesson.title}` })))) : null,
       h('div', { class: 'result-actions' },
-        h('button', { class: 'pill-button wide', type: 'button', onclick: () => { start(); render(true); } },
+        h('button', { class: 'pill-button wide', type: 'button', onclick: () => { start(); render(true); readAloud(); } },
           icon('rotate-cw', { size: 18, strokeWidth: 2.6 }), h('span', { text: 'Play again' })),
         h('button', { class: 'pill-button ghost wide', type: 'button', onclick: back }, h('span', { text: 'Back to lessons' })))));
     fill(footer);
@@ -137,5 +163,10 @@ export function quizScreen(root, { id, demo = 0, navigate }) {
     finished = true;
   }
   render();
-  return () => el.remove();
+  readAloud();
+  return () => {
+    narrator.stop();
+    listen.dispose();
+    el.remove();
+  };
 }

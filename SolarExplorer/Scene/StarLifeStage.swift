@@ -163,8 +163,8 @@ final class StarLifeStage: Stage {
             billboards.append(sprite)
         }
 
-        dwarfLabel = addLabel("White dwarf", size: 0.014, at: SIMD3(0, 0.075, 0))
-        neutronLabel = addLabel("Neutron star", size: 0.014, at: SIMD3(0, 0.075, 0))
+        dwarfLabel = addLabel("White dwarf", size: 0.024, at: SIMD3(0, 0.075, 0))
+        neutronLabel = addLabel("Neutron star", size: 0.024, at: SIMD3(0, 0.075, 0))
         apply()
     }
 

@@ -134,8 +134,8 @@ final class SolarSystemStage: Stage {
         objects.first { $0.id == id }?.focus ?? super.focus(for: id)
     }
 
-    override func frame(camera: Transform, labelReference: Float) {
-        super.frame(camera: camera, labelReference: labelReference)
+    override func frame(camera: Transform, labelReference: Float, labelScale: Float) {
+        super.frame(camera: camera, labelReference: labelReference, labelScale: labelScale)
         // Spacecraft and asteroids are lit from the Sun's position, which only moves in AR.
         guard let position = sun?.root.position(relativeTo: nil) else { return }
         if let litSunPosition, simd_distance_squared(position, litSunPosition) < 1e-8 { return }

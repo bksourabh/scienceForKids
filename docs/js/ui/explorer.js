@@ -3,6 +3,7 @@ import { h, icon, fill } from './dom.js';
 import { stageScreen } from './stageScreen.js';
 import { SolarSystemStage } from '../scene/solarSystemStage.js';
 import { ALL_BODIES, BODIES } from '../data/bodies.js';
+import { narrator, narrationButton } from './narrator.js';
 
 const SPEEDS = [{ value: 0.25, title: 'Slow' }, { value: 1, title: 'Normal' }, { value: 4, title: 'Fast' }, { value: 16, title: 'Super fast' }];
 
@@ -105,6 +106,7 @@ export function explorerScreen(root, { body: startBody = null, navigate, setQuer
     picker.scrollLeft += event.deltaY;
   }, { passive: false });
 
+  let listen = null;
   const renderSelection = id => {
     const body = id ? BODIES[id] : null;
     for (const [bodyID, chip] of chips) {
@@ -115,14 +117,21 @@ export function explorerScreen(root, { body: startBody = null, navigate, setQuer
     stage.selectedID = id;
     card.hidden = !body;
     setQuery({ body: id });
+    listen?.dispose();
+    listen = null;
+    if (!body) narrator.stop();
     if (body) {
+      const readAloud = () => narrator.say(`${body.name}\n${body.tagline}\n${body.story}`);
+      listen = narrationButton(readAloud);
+      readAloud();
       fill(card,
         h('div', { class: 'body-card-head' },
           h('div', {},
             h('div', { class: 'eyebrow', style: { color: body.tint }, text: body.kind }),
             h('h2', { text: body.name }),
             h('p', { class: 'tagline', text: body.tagline })),
-          h('button', { class: 'close-button', type: 'button', 'aria-label': 'Close', onclick: () => view.select(null) }, icon('x', { size: 15, strokeWidth: 3 }))),
+          h('div', { class: 'body-card-buttons' }, listen.element,
+            h('button', { class: 'close-button', type: 'button', 'aria-label': 'Close', onclick: () => view.select(null) }, icon('x', { size: 15, strokeWidth: 3 })))),
         h('p', { class: 'story-text', text: body.story }),
         h('div', { class: 'fact-grid' }, body.facts.map(fact =>
           h('div', { class: 'fact' },
@@ -146,6 +155,8 @@ export function explorerScreen(root, { body: startBody = null, navigate, setQuer
   }
 
   return () => {
+    narrator.stop();
+    listen?.dispose();
     document.removeEventListener('pointerdown', closeMenu);
     pickerSize.disconnect();
     screen.dispose();

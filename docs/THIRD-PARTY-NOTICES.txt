@@ -15,3 +15,7 @@ Nunito typeface — fonts/nunito-latin-wght-normal.woff2
 Planet, Moon, Sun and star-field textures — textures/
   Solar System Scope, https://www.solarsystemscope.com/textures/
   Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+Narration — narration/
+  Spoken by the Kokoro-82M text-to-speech model (voice "am_michael"). Apache License 2.0.
+  https://huggingface.co/hexgrad/Kokoro-82M

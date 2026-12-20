@@ -89,7 +89,6 @@ final class HiggsStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0.4, pitch: 0.5, distance: 2.7)
-        labelScale = defaultPose.distance
         distanceRange = 0.5...5
         arScale = 0.4
         arLift = 0.2
@@ -109,7 +108,7 @@ final class HiggsStage: Stage {
         shapes[.top] = Kit.ball(0.06, QuantumColour.upQuark, shine: 0.6)
         for kind in Traveller.allCases {
             if let shape = shapes[kind] { runner.addChild(shape) }
-            runnerNames[kind] = addLabel(kind.title, size: 0.018, at: SIMD3(0, 0.11, 0), to: runner)
+            runnerNames[kind] = addLabel(kind.title, size: 0.027, at: SIMD3(0, 0.11, 0), to: runner)
         }
 
         // Two protons, the crash, the Higgs boson and what is left of it.
@@ -119,7 +118,7 @@ final class HiggsStage: Stage {
         }
         flash = Kit.spark(self, size: 1, QuantumColour.flash, strength: 1, falloff: 2.2, core: 1.5)
         boson = Kit.group(Kit.ball(0.06, QuantumColour.gold, shine: 0.7), Kit.spark(self, size: 0.34, QuantumColour.gold, strength: 0.8, falloff: 2))
-        addLabel("Higgs boson", size: 0.02, color: UIColor(SIMD3(1, 0.88, 0.55)), at: SIMD3(0, 0.14, 0), to: boson)
+        addLabel("Higgs boson", size: 0.03, color: UIColor(SIMD3(1, 0.88, 0.55)), at: SIMD3(0, 0.14, 0), to: boson)
         photons = HiggsStage.photonWays.map { _ in Kit.spark(self, size: 0.17, QuantumColour.gold, strength: 1, falloff: 2.6, core: 1) }
         leptons = HiggsStage.leptonWays.map { _ in Kit.spark(self, size: 0.13, QuantumColour.electron, strength: 1, falloff: 2.6, core: 0.8) }
         for child in [runner, flash!, boson] + protons + photons + leptons { root.addChild(child) }
@@ -243,7 +242,7 @@ private final class Coin {
         flash = Kit.spark(stage, size: 0.7, QuantumColour.flash, strength: 1, falloff: 2.2, core: 1.2)
         for child in [mixed, haze, up, down, flash] { group.addChild(child) }
         var made: [Entity] = []
-        for text in ["?", "Up", "Down"] { made.append(stage.addLabel(text, size: 0.022, at: SIMD3(0, 0.27, 0), to: group)) }
+        for text in ["?", "Up", "Down"] { made.append(stage.addLabel(text, size: 0.033, at: SIMD3(0, 0.27, 0), to: group)) }
         labels = made
         flash.isEnabled = false
         show(nil)
@@ -301,7 +300,6 @@ final class EntanglementStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0, pitch: 0.12, distance: 2.5)
-        labelScale = defaultPose.distance
         distanceRange = 0.5...5
         arScale = 0.45
         arLift = 0.45
@@ -312,7 +310,7 @@ final class EntanglementStage: Stage {
         right = Coin(stage: self)
         let source = Kit.group(Kit.box(SIMD3(repeating: 0.1), SIMD3(0.5, 0.4, 0.8), shine: 0.6),
                                Kit.spark(self, size: 0.4, linkColour, strength: 0.5, falloff: 2))
-        addLabel("Source", size: 0.016, color: UIColor(SIMD3(0.85, 0.75, 1)), at: SIMD3(0, -0.12, 0), to: source)
+        addLabel("Source", size: 0.024, color: UIColor(SIMD3(0.85, 0.75, 1)), at: SIMD3(0, -0.12, 0), to: source)
         link = Kit.beam(linkColour, alpha: 0.75)
         for child in [source, left.group, right.group, link!] { pair.addChild(child) }
 
@@ -331,7 +329,7 @@ final class EntanglementStage: Stage {
             craft.addChild(panel)
         }
         craft.position = craftPosition
-        addLabel("Micius", size: 0.017, at: SIMD3(0, 0.07, 0), to: craft)
+        addLabel("Micius", size: 0.026, at: SIMD3(0, 0.07, 0), to: craft)
         space.addChild(craft)
         for side: Float in [-1, 1] {
             let ground = simd_normalize(SIMD3(side * 0.52, 0.8, 0.3)) * 0.555 + earth.root.position
@@ -342,7 +340,7 @@ final class EntanglementStage: Stage {
             for child in [station, ray, pulse] { space.addChild(child) }
             beams.append((ground, pulse))
         }
-        addLabel("Stations more than\n1,200 km apart", size: 0.016, color: UIColor(SIMD3(1, 0.92, 0.65)), at: SIMD3(0, -0.3, 0.52), to: space)
+        addLabel("Stations more than\n1,200 km apart", size: 0.024, color: UIColor(SIMD3(1, 0.92, 0.65)), at: SIMD3(0, -0.3, 0.52), to: space)
 
         for child in [single.group, pair, space] { root.addChild(child) }
         apply()
@@ -385,8 +383,8 @@ final class EntanglementStage: Stage {
         space.isEnabled = scene == .satellite
     }
 
-    override func frame(camera: Transform, labelReference: Float) {
-        super.frame(camera: camera, labelReference: labelReference)
+    override func frame(camera: Transform, labelReference: Float, labelScale: Float) {
+        super.frame(camera: camera, labelReference: labelReference, labelScale: labelScale)
         earth.setSunDirection(Kit.sunward)
     }
 
@@ -461,7 +459,6 @@ final class AcceleratorStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0.5, pitch: 0.6, distance: 3.2)
-        labelScale = defaultPose.distance
         distanceRange = 0.5...5
         arScale = 0.4
         arLift = 0.25
@@ -481,7 +478,7 @@ final class AcceleratorStage: Stage {
             hall.position = Stage.orbitPosition(radius: R, angle: a)
             hall.orientation = Kit.turn(from: SIMD3(0, 1, 0), to: SIMD3(-sin(a), 0, -cos(a)))
             ring.addChild(hall)
-            addLabel(name, size: 0.018, color: UIColor(SIMD3(repeating: 0.5) + colour * 0.5),
+            addLabel(name, size: 0.027, color: UIColor(SIMD3(repeating: 0.5) + colour * 0.5),
                      at: Stage.orbitPosition(radius: R, angle: a) + SIMD3(0, 0.1, 0), to: ring)
         }
         for (way, colour) in [SIMD3<Float>(0.5, 0.8, 1), SIMD3<Float>(1, 0.55, 0.45)].enumerated() {
@@ -540,7 +537,7 @@ final class AcceleratorStage: Stage {
             let hoop = ModelEntity(mesh: SceneAssets.tube(radius: radius, thickness: 0.006), materials: [SceneAssets.glow(UIColor(colour))])
             hoop.orientation = simd_quatf(angle: .pi / 2, axis: SIMD3(0, 0, 1))
             layers.addChild(hoop)
-            addLabel(name, size: 0.016, color: UIColor(colour), at: SIMD3(0, radius + 0.04, 0), to: layers)
+            addLabel(name, size: 0.024, color: UIColor(colour), at: SIMD3(0, radius + 0.04, 0), to: layers)
         }
         crash.addChild(layers)
 

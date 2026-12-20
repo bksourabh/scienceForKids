@@ -42,7 +42,6 @@ final class DarkMatterStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0.3, pitch: 0.55, distance: 2.6)
-        labelScale = defaultPose.distance
         distanceRange = 0.6...5
         arScale = 0.4
         arLift = 0.4
@@ -87,9 +86,9 @@ final class DarkMatterStage: Stage {
         let us = Kit.group(Kit.dot(0.022, blue), Kit.spark(self, size: 0.14, blue, strength: 0.6, falloff: 2.2))
         us.position = SIMD3(0.68, 0, 0)
         lens.addChild(us)
-        addLabel("Far galaxy", size: 0.017, at: SIMD3(-0.62, 0.24, 0), to: lens)
-        addLabel("Dark matter", size: 0.017, color: UIColor(SIMD3(0.8, 0.7, 1)), at: SIMD3(0, -0.06, 0), to: lens)
-        addLabel("Us", size: 0.017, color: UIColor(SIMD3(0.7, 0.87, 1)), at: SIMD3(0.68, 0.09, 0), to: lens)
+        addLabel("Far galaxy", size: 0.026, at: SIMD3(-0.62, 0.24, 0), to: lens)
+        addLabel("Dark matter", size: 0.026, color: UIColor(SIMD3(0.8, 0.7, 1)), at: SIMD3(0, -0.06, 0), to: lens)
+        addLabel("Us", size: 0.026, color: UIColor(SIMD3(0.7, 0.87, 1)), at: SIMD3(0.68, 0.09, 0), to: lens)
         // Each ray leaves the galaxy, is pulled round by the clump, and reaches us from a new direction.
         for side: Float in [1, -1] {
             let from = SIMD3<Float>(-0.68, 0, 0), over = SIMD3<Float>(0, side * 0.6, 0), to = SIMD3<Float>(0.68, 0, 0)
@@ -274,7 +273,6 @@ final class TimeStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0, pitch: 0.1, distance: 2.7)
-        labelScale = defaultPose.distance
         distanceRange = 0.5...5
         arScale = 0.4
         arLift = 0.45
@@ -293,8 +291,8 @@ final class TimeStage: Stage {
         rocket = RocketModel(stage: self)
         rocket.group.position = SIMD3(0.36, -0.22, 0)
         rocket.group.scale = SIMD3(repeating: 1.5)
-        addLabel("Earth clock", size: 0.018, color: UIColor(SIMD3(0.7, 0.87, 1)), at: SIMD3(-0.4, 0.56, 0), to: pair)
-        addLabel("Rocket clock", size: 0.018, color: UIColor(SIMD3(1, 0.75, 0.62)), at: SIMD3(0.4, 0.56, 0), to: pair)
+        addLabel("Earth clock", size: 0.027, color: UIColor(SIMD3(0.7, 0.87, 1)), at: SIMD3(-0.4, 0.56, 0), to: pair)
+        addLabel("Rocket clock", size: 0.027, color: UIColor(SIMD3(1, 0.75, 0.62)), at: SIMD3(0.4, 0.56, 0), to: pair)
         var generator = SeededGenerator(seed: 29)
         func random() -> Float { Float(generator.next()) }
         for _ in 0..<26 {
@@ -310,7 +308,7 @@ final class TimeStage: Stage {
         star.position = SIMD3(0.72, 0, 0)
         journey.addChild(star)
         journey.addChild(Kit.placeRod(Kit.beam(SIMD3(0.6, 0.65, 0.8), alpha: 0.4), from: SIMD3(-0.56, 0, 0), to: SIMD3(0.62, 0, 0), thickness: 0.002))
-        addLabel("A star 5 light-years away", size: 0.016, color: UIColor(SIMD3(1, 0.92, 0.7)), at: SIMD3(0.42, -0.2, 0), to: journey)
+        addLabel("A star 5 light-years away", size: 0.024, color: UIColor(SIMD3(1, 0.92, 0.7)), at: SIMD3(0.42, -0.2, 0), to: journey)
         traveller = RocketModel(stage: self)
         homeClock = ClockModel(radius: 0.13, rim: blue)
         homeClock.group.position = SIMD3(-0.72, 0.36, 0)
@@ -323,7 +321,7 @@ final class TimeStage: Stage {
             let model = ClockModel(radius: 0.12, rim: SIMD3(0.45, 0.85, 0.75))
             model.group.position = SIMD3(x, y, 0.35)
             heights.addChild(model.group)
-            addLabel(name, size: 0.016, at: SIMD3(x, y + 0.18, 0.35), to: heights)
+            addLabel(name, size: 0.024, at: SIMD3(x, y + 0.18, 0.35), to: heights)
             levels.append((model, rate))
         }
 
@@ -365,8 +363,8 @@ final class TimeStage: Stage {
         earth.root.scale = SIMD3(repeating: radius)
     }
 
-    override func frame(camera: Transform, labelReference: Float) {
-        super.frame(camera: camera, labelReference: labelReference)
+    override func frame(camera: Transform, labelReference: Float, labelScale: Float) {
+        super.frame(camera: camera, labelReference: labelReference, labelScale: labelScale)
         earth.setSunDirection(Kit.sunward)
     }
 
@@ -469,7 +467,6 @@ final class QuantumUniverseStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0.3, pitch: 0.25, distance: 2.2)
-        labelScale = defaultPose.distance
         distanceRange = 0.5...5
         arScale = 0.4
         arLift = 0.45
@@ -520,8 +517,8 @@ final class QuantumUniverseStage: Stage {
             electrons.append((sprite, roam(0.65, 0.45, 0.35, 1.3), centre, owner == 0 ? 0.19 : 0.13, Float(k) * 2.4, tilt))
         }
         names = [
-            addLabel("Helium", size: 0.017, at: QuantumUniverseStage.helium + SIMD3(0, 0.27, 0), to: early),
-            addLabel("Hydrogen", size: 0.017, at: QuantumUniverseStage.spots[4] + SIMD3(0, 0.2, 0), to: early),
+            addLabel("Helium", size: 0.026, at: QuantumUniverseStage.helium + SIMD3(0, 0.27, 0), to: early),
+            addLabel("Hydrogen", size: 0.026, at: QuantumUniverseStage.spots[4] + SIMD3(0, 0.2, 0), to: early),
         ]
 
         // Atoms made in stars and thrown out into space.
@@ -529,15 +526,15 @@ final class QuantumUniverseStage: Stage {
                                                          ("Iron", SIMD3(0.72, 0.45, 0.32), 3.7), ("Gold", SIMD3(1, 0.8, 0.3), 5.8)]
         for (i, (name, colour, angle)) in elements.enumerated() {
             let ball = Kit.ball(0.045, colour, shine: 0.6)
-            addLabel(name, size: 0.017, at: SIMD3(0, 1.9, 0), to: ball)
+            addLabel(name, size: 0.026, at: SIMD3(0, 1.9, 0), to: ball)
             forge.addChild(ball)
             made.append((ball, SIMD3(cos(angle), sin(angle) * 0.75, 0.15), Float(i) * 0.25))
         }
 
         // What nobody knows yet.
-        addLabel("Dark matter?", size: 0.02, color: UIColor(SIMD3(0.8, 0.7, 1)), at: SIMD3(-0.28, 0.44, 0), to: puzzles)
-        addLabel("Missing antimatter?", size: 0.02, color: UIColor(SIMD3(1, 0.7, 0.8)), at: SIMD3(0.34, -0.17, 0.2), to: puzzles)
-        addLabel("Quantum gravity?", size: 0.02, color: UIColor(SIMD3(0.7, 0.87, 1)), at: SIMD3(-0.2, -0.44, 0), to: puzzles)
+        addLabel("Dark matter?", size: 0.03, color: UIColor(SIMD3(0.8, 0.7, 1)), at: SIMD3(-0.28, 0.44, 0), to: puzzles)
+        addLabel("Missing antimatter?", size: 0.03, color: UIColor(SIMD3(1, 0.7, 0.8)), at: SIMD3(0.34, -0.17, 0.2), to: puzzles)
+        addLabel("Quantum gravity?", size: 0.03, color: UIColor(SIMD3(0.7, 0.87, 1)), at: SIMD3(-0.2, -0.44, 0), to: puzzles)
 
         for child in rungs + [early, forge, puzzles] { root.addChild(child) }
         apply()
@@ -552,8 +549,8 @@ final class QuantumUniverseStage: Stage {
         puzzles.isEnabled = scene == .puzzles
     }
 
-    override func frame(camera: Transform, labelReference: Float) {
-        super.frame(camera: camera, labelReference: labelReference)
+    override func frame(camera: Transform, labelReference: Float, labelScale: Float) {
+        super.frame(camera: camera, labelReference: labelReference, labelScale: labelScale)
         earth.setSunDirection(Kit.sunward)
     }
 

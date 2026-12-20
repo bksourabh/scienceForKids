@@ -71,12 +71,12 @@ final class EarthOrbitStage: Stage {
             distanceMarkers.append(marker)
         }
 
-        // Solstices and equinoxes (named for the northern half of Earth).
+        // Solstices and equinoxes (named for the northern half of Earth), inside the orbit so they clear the month names.
         let cool = UIColor(red: 0.55, green: 0.85, blue: 1, alpha: 1)
         for (day, text) in [(80.0, "March equinox"), (172.0, "June solstice"), (266.0, "September equinox"), (355.0, "December solstice")] {
             let angle = EarthOrbitStage.angle(forDay: day)
             let marker = addLabel(text, size: 0.021, color: cool,
-                                  at: Stage.orbitPosition(radius: orbitRadius, angle: angle) + SIMD3(0, -0.085, 0))
+                                  at: Stage.orbitPosition(radius: orbitRadius - 0.17, angle: angle))
             seasonMarkers.append(marker)
         }
 

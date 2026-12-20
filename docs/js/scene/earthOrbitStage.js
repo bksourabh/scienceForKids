@@ -50,11 +50,11 @@ export class EarthOrbitStage extends Stage {
         at: Stage.orbitPosition(this.orbitRadius - 0.11, EarthOrbitStage.angleForDay(day)).add(v3(0, 0.06, 0)),
       }));
 
-    // Solstices and equinoxes (named for the northern half of Earth).
+    // Solstices and equinoxes (named for the northern half of Earth), inside the orbit so they clear the month names.
     this._seasonMarkers = [[80, 'March equinox'], [172, 'June solstice'], [266, 'September equinox'], [355, 'December solstice']].map(([day, text]) =>
       this.addLabel(text, {
         size: 0.021, color: [0.55, 0.85, 1],
-        at: Stage.orbitPosition(this.orbitRadius, EarthOrbitStage.angleForDay(day)).add(v3(0, -0.085, 0)),
+        at: Stage.orbitPosition(this.orbitRadius - 0.17, EarthOrbitStage.angleForDay(day)),
       }));
 
     this._sunRay = new THREE.Mesh(new THREE.BoxGeometry(1, 0.0022, 0.0022), assets.glow([1, 0.85, 0.4], 0.55));

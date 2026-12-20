@@ -133,19 +133,18 @@ final class AtomStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0.35, pitch: 0.3, distance: 2.2)
-        labelScale = defaultPose.distance
         distanceRange = 0.2...4
         arScale = 0.45
         arLift = 0.45
 
         for element in Element.allCases {
             let atom = AtomModel(stage: self, element: element)
-            var labels = [addLabel("Proton", size: 0.017, color: UIColor(SIMD3(1, 0.62, 0.6)), at: SIMD3(-0.13, 0.1, 0), to: atom.group)]
+            var labels = [addLabel("Proton", size: 0.026, color: UIColor(SIMD3(1, 0.62, 0.6)), at: SIMD3(-0.13, 0.1, 0), to: atom.group)]
             if atom.neutron != nil {
-                labels.append(addLabel("Neutron", size: 0.017, color: UIColor(SIMD3(0.8, 0.84, 0.94)), at: SIMD3(0.14, -0.1, 0), to: atom.group))
+                labels.append(addLabel("Neutron", size: 0.026, color: UIColor(SIMD3(0.8, 0.84, 0.94)), at: SIMD3(0.14, -0.1, 0), to: atom.group))
             }
             if let electron = atom.electron {
-                electronNames[element] = addLabel("Electron", size: 0.017, color: UIColor(SIMD3(0.65, 0.87, 1)), at: SIMD3(0, 0.04, 0), to: electron)
+                electronNames[element] = addLabel("Electron", size: 0.026, color: UIColor(SIMD3(0.65, 0.87, 1)), at: SIMD3(0, 0.04, 0), to: electron)
             }
             root.addChild(atom.group)
             atoms[element] = atom
@@ -296,7 +295,6 @@ final class MoleculeStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0.3, pitch: 0.2, distance: 1.5)
-        labelScale = defaultPose.distance
         distanceRange = 0.3...4
         arScale = 0.5
         arLift = 0.4
@@ -427,7 +425,7 @@ final class NucleonModel {
             group.addChild(mesh)
             quarks.append(mesh)
             if names {
-                stage.addLabel(isUp ? "Up quark" : "Down quark", size: 0.016,
+                stage.addLabel(isUp ? "Up quark" : "Down quark", size: 0.024,
                                color: UIColor(isUp ? SIMD3(1, 0.78, 0.55) : SIMD3(0.7, 0.95, 0.75)), at: SIMD3(0, 1.6, 0), to: mesh)
             }
         }
@@ -537,7 +535,6 @@ final class ParticleStage: Stage {
     override init() {
         super.init()
         defaultPose = CameraPose(yaw: 0, pitch: 0.08, distance: 2.0)
-        labelScale = defaultPose.distance
         distanceRange = 0.4...5
         arScale = 0.5
         arLift = 0.45
@@ -552,7 +549,7 @@ final class ParticleStage: Stage {
             let holder = Kit.group(Kit.ball(radius, colour, shine: 0.5))
             holder.position.x = x
             if radius < 0.1 { holder.addChild(Kit.spark(self, size: 0.2, colour, strength: 0.6, falloff: 2.2)) }
-            addLabel(name, size: 0.02, color: UIColor(tint), at: SIMD3(0, radius + 0.07, 0), to: holder)
+            addLabel(name, size: 0.03, color: UIColor(tint), at: SIMD3(0, radius + 0.07, 0), to: holder)
             trio.addChild(holder)
             famous.append(holder)
         }
@@ -569,13 +566,13 @@ final class ParticleStage: Stage {
             chart.addChild(mesh)
             balls[particle] = mesh
             if !particle.name.isEmpty {
-                addLabel(particle.name, size: 0.014, at: particle.place - SIMD3(0, particle.size + 0.034, 0), to: chart)
+                addLabel(particle.name, size: 0.021, at: particle.place - SIMD3(0, particle.size + 0.034, 0), to: chart)
             }
         }
-        addLabel("3 kinds of neutrino", size: 0.014, at: SIMD3(Particle.columns[1], Particle.rows[3] - 0.07, 0), to: chart)
-        addLabel("Quarks", size: 0.019, color: UIColor(SIMD3(1, 0.78, 0.55)), at: SIMD3(Particle.columns[1], 0.6, 0), to: chart)
-        addLabel("Leptons", size: 0.019, color: UIColor(SIMD3(0.65, 0.87, 1)), at: SIMD3(Particle.columns[1], 0.045, 0), to: chart)
-        addLabel("Forces", size: 0.019, color: UIColor(SIMD3(1, 0.66, 0.76)), at: SIMD3(0.46, 0.6, 0), to: chart)
+        addLabel("3 kinds of neutrino", size: 0.021, at: SIMD3(Particle.columns[1], Particle.rows[3] - 0.07, 0), to: chart)
+        addLabel("Quarks", size: 0.029, color: UIColor(SIMD3(1, 0.78, 0.55)), at: SIMD3(Particle.columns[1], 0.6, 0), to: chart)
+        addLabel("Leptons", size: 0.029, color: UIColor(SIMD3(0.65, 0.87, 1)), at: SIMD3(Particle.columns[1], 0.045, 0), to: chart)
+        addLabel("Forces", size: 0.029, color: UIColor(SIMD3(1, 0.66, 0.76)), at: SIMD3(0.46, 0.6, 0), to: chart)
         for _ in 0..<3 {
             let halo = Kit.spark(self, size: 0.3, SIMD3(1, 1, 1), strength: 0.55, falloff: 1.8)
             chart.addChild(halo)
@@ -585,7 +582,7 @@ final class ParticleStage: Stage {
         // Matter meets antimatter.
         func twin(_ name: String, _ colour: SIMD3<Float>, _ tint: SIMD3<Float>) -> Entity {
             let holder = Kit.group(Kit.ball(0.05, colour, shine: 0.6), Kit.spark(self, size: 0.26, colour, strength: 0.6, falloff: 2.2))
-            addLabel(name, size: 0.019, color: UIColor(tint), at: SIMD3(0, 0.12, 0), to: holder)
+            addLabel(name, size: 0.029, color: UIColor(tint), at: SIMD3(0, 0.12, 0), to: holder)
             twins.addChild(holder)
             return holder
         }

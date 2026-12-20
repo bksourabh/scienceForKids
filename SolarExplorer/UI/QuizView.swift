@@ -10,6 +10,7 @@ struct QuizView: View {
     @State private var missed: [Lesson] = []
     @State private var finished = false
     @AppStorage private var best: Int
+    @ObservedObject private var narrator = Narrator.shared
     @Environment(\.dismiss) private var dismiss
 
     init(topic: ScienceTopic) {
@@ -60,7 +61,11 @@ struct QuizView: View {
                 }
             }
         }
-        .onAppear(perform: applyLaunchState)
+        .onAppear {
+            applyLaunchState()
+            readAloud()
+        }
+        .onDisappear { narrator.stop() }
     }
 
     // MARK: Pieces
@@ -78,6 +83,7 @@ struct QuizView: View {
             }
             .accessibilityElement()
             .accessibilityLabel(finished ? "Quiz finished" : "Question \(index + 1) of \(questions.count)")
+            NarrationButton(size: 36, read: readAloud)
             Label("\(score)", systemImage: "star.fill")
                 .font(.rounded(15, .heavy))
                 .monospacedDigit()
@@ -117,6 +123,8 @@ struct QuizView: View {
         let isCorrect = option == question.correctIndex
         let isPicked = option == picked
         let tint: Color = revealed && isCorrect ? Theme.mint : revealed && isPicked ? Theme.rose : .white
+        // Light up each answer while it is being read out.
+        let isBeingRead = !revealed && narrator.part == option + 1
         return Button {
             choose(option)
         } label: {
@@ -143,10 +151,13 @@ struct QuizView: View {
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(revealed && (isCorrect || isPicked) ? AnyShapeStyle(tint.opacity(0.18)) : AnyShapeStyle(.white.opacity(0.08)))
+                    .fill(revealed && (isCorrect || isPicked) ? AnyShapeStyle(tint.opacity(0.18))
+                          : isBeingRead ? AnyShapeStyle(Theme.gold.opacity(0.16)) : AnyShapeStyle(.white.opacity(0.08)))
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(revealed && (isCorrect || isPicked) ? tint.opacity(0.9) : .white.opacity(0.14), lineWidth: revealed && (isCorrect || isPicked) ? 2 : 1))
+                        .strokeBorder(revealed && (isCorrect || isPicked) ? tint.opacity(0.9) : isBeingRead ? Theme.gold.opacity(0.6) : .white.opacity(0.14),
+                                      lineWidth: (revealed && (isCorrect || isPicked)) || isBeingRead ? 2 : 1))
             }
+            .animation(.easeInOut(duration: 0.2), value: isBeingRead)
             .opacity(revealed && !isCorrect && !isPicked ? 0.5 : 1)
         }
         .buttonStyle(PressableStyle())
@@ -175,6 +186,23 @@ struct QuizView: View {
         return fraction >= 0.85 ? 3 : fraction >= 0.6 ? 2 : fraction >= 0.35 ? 1 : 0
     }
 
+    private var resultMessage: String {
+        stars == 3 ? "Out of this world! You really know your science."
+            : stars == 2 ? "Great work, space explorer!"
+            : "Good try! Every explorer gets better with practice."
+    }
+
+    /// Read what is on screen: the question and its answers, then the explanation, then the result.
+    private func readAloud() {
+        if finished {
+            narrator.say(resultMessage)
+        } else if let picked {
+            narrator.say([picked == question.correctIndex ? "That's right!" : "Not quite", question.explanation])
+        } else {
+            narrator.say([question.prompt] + question.options)
+        }
+    }
+
     private var results: some View {
         ScrollView {
             VStack(spacing: 18) {
@@ -194,9 +222,7 @@ struct QuizView: View {
                 Text("\(score) out of \(questions.count)")
                     .font(.rounded(40, .heavy))
                     .foregroundStyle(.white)
-                Text(stars == 3 ? "Out of this world! You really know your science."
-                     : stars == 2 ? "Great work, space explorer!"
-                     : "Good try! Every explorer gets better with practice.")
+                Text(resultMessage)
                     .font(.rounded(17, .medium))
                     .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
@@ -257,6 +283,7 @@ struct QuizView: View {
         }
         UINotificationFeedbackGenerator().notificationOccurred(correct ? .success : .warning)
         withAnimation(.spring(duration: 0.35)) { picked = option }
+        readAloud()
     }
 
     private func advance() {
@@ -269,6 +296,7 @@ struct QuizView: View {
                 finished = true
             }
         }
+        readAloud()
     }
 
     private func restart() {
@@ -280,6 +308,7 @@ struct QuizView: View {
             missed = []
             finished = false
         }
+        readAloud()
     }
 
     /// Screenshot hook: `-startRoute quiz -startStep 1` answers the first question correctly,

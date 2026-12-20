@@ -347,7 +347,29 @@ body.immersive #backdrop { display: none; }
 }
 
 .story { display: flex; flex-direction: column; gap: 8px; }
-.story-toggle { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
+.story-head { display: flex; align-items: center; gap: 8px; }
+.story-toggle { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; text-align: left; }
+
+/* The speaker button: reads the screen aloud. Dim when narration is off, rippling while the voice speaks. */
+.narration-button {
+  position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: rgba(255, 255, 255, 0.55); background: rgba(255, 255, 255, 0.1);
+  transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+.narration-button.on { color: var(--gold); background: rgba(255, 207, 92, 0.16); }
+.narration-button:hover { background: rgba(255, 255, 255, 0.18); }
+.narration-button.on:hover { background: rgba(255, 207, 92, 0.24); }
+.narration-button:active { transform: scale(0.92); }
+.narration-button.speaking::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--gold); opacity: 0;
+  animation: narration-ripple 1.6s ease-out infinite;
+}
+@keyframes narration-ripple {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
 .story-toggle > .icon { color: rgba(255, 255, 255, 0.5); transition: transform 0.3s ease; }
 .step-badge {
   flex: none; width: 24px; height: 24px; border-radius: 50%;
@@ -533,6 +555,7 @@ body.immersive #backdrop { display: none; }
   .body-picker { flex-wrap: wrap; justify-content: center; }
 }
 .body-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.body-card-buttons { flex: none; display: flex; align-items: center; gap: 8px; }
 .body-card h2 { font-size: 26px; font-weight: 900; line-height: 1.15; }
 .tagline { font-size: 14px; font-weight: 700; color: var(--secondary); }
 .story-text { font-size: 14.5px; font-weight: 500; line-height: 1.42; color: rgba(255, 255, 255, 0.88); }
@@ -596,6 +619,7 @@ body.immersive #backdrop { display: none; }
   background: rgba(255, 255, 255, 0.14);
 }
 .quiz-option .option-text { flex: 1; }
+.quiz-option.reading { background: rgba(255, 207, 92, 0.16); box-shadow: inset 0 0 0 2px rgba(255, 207, 92, 0.6); }
 .quiz-option.correct { --tint: var(--mint); }
 .quiz-option.wrong { --tint: var(--rose); }
 .quiz-option.correct, .quiz-option.wrong {
