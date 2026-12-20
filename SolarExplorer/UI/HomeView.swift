@@ -5,11 +5,12 @@ struct HomeView: View {
     @State private var path: [Route] = HomeView.launchPath()
 
     /// Lets UI tests and screenshots open a screen directly:
-    /// `-startRoute topic|universe|explorer|ar|quiz|universequiz|<lesson>` where `<lesson>` is a `Lesson`
+    /// `-startRoute topic|universe|quantum|explorer|ar|quiz|universequiz|quantumquiz|<lesson>` where `<lesson>` is a `Lesson`
     /// raw value such as `orbit` or `blackHole` (optionally `-startStep 2`, `-startBody saturn`).
     private static func launchPath() -> [Route] {
         let solar = Route.topic(ScienceTopic.solarSystem.id)
         let universe = Route.topic(ScienceTopic.universe.id)
+        let quantum = Route.topic(ScienceTopic.quantum.id)
         switch UserDefaults.standard.string(forKey: "startRoute") {
         case "topic": return [solar]
         case "universe": return [universe]
@@ -17,6 +18,8 @@ struct HomeView: View {
         case "ar": return [solar, .explorer(.ar)]
         case "quiz": return [solar, .quiz(.solarSystem)]
         case "universequiz": return [universe, .quiz(.universe)]
+        case "quantum": return [quantum]
+        case "quantumquiz": return [quantum, .quiz(.quantum)]
         case let name?: return Lesson(rawValue: name).map { [.topic($0.topic.id), .lesson($0)] } ?? []
         case nil: return []
         }
@@ -89,6 +92,15 @@ struct HomeView: View {
         case .lesson(.nebula): NebulaLessonView()
         case .lesson(.stars): StarsLessonView()
         case .lesson(.blackHole): BlackHoleLessonView()
+        case .lesson(.atoms): AtomsLessonView()
+        case .lesson(.molecules): MoleculesLessonView()
+        case .lesson(.particles): ParticlesLessonView()
+        case .lesson(.higgs): HiggsLessonView()
+        case .lesson(.darkMatter): DarkMatterLessonView()
+        case .lesson(.entanglement): EntanglementLessonView()
+        case .lesson(.timeDilation): TimeDilationLessonView()
+        case .lesson(.accelerator): AcceleratorLessonView()
+        case .lesson(.quantumUniverse): QuantumUniverseLessonView()
         case .quiz(let topic): QuizView(topic: topic)
         }
     }

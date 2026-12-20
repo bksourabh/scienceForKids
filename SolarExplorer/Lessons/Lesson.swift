@@ -17,6 +17,15 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
     case nebula
     case stars
     case blackHole
+    case atoms
+    case molecules
+    case particles
+    case higgs
+    case darkMatter
+    case entanglement
+    case timeDilation
+    case accelerator
+    case quantumUniverse
 
     var id: String { rawValue }
 
@@ -24,6 +33,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .orbit, .rotation, .seasons, .magnet: .solarSystem
         case .bigBang, .galaxies, .milkyWay, .andromeda, .nebula, .stars, .blackHole: .universe
+        case .atoms, .molecules, .particles, .higgs, .darkMatter, .entanglement, .timeDilation, .accelerator, .quantumUniverse: .quantum
         }
     }
 
@@ -45,6 +55,15 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .nebula: "Nebulae: Where Stars Are Born"
         case .stars: "Stars and Their Life Cycles"
         case .blackHole: "Black Holes"
+        case .atoms: "Atoms: The Building Blocks"
+        case .molecules: "Molecules: Atoms Join Up"
+        case .particles: "The Particle Zoo"
+        case .higgs: "The Higgs Boson"
+        case .darkMatter: "Dark Matter"
+        case .entanglement: "Quantum Entanglement"
+        case .timeDilation: "Time Dilation"
+        case .accelerator: "Particle Accelerators"
+        case .quantumUniverse: "From Quarks to the Cosmos"
         }
     }
 
@@ -61,6 +80,15 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .nebula: "Nebulae"
         case .stars: "Life of a Star"
         case .blackHole: "Black Holes"
+        case .atoms: "Atoms"
+        case .molecules: "Molecules"
+        case .particles: "Particle Zoo"
+        case .higgs: "Higgs Boson"
+        case .darkMatter: "Dark Matter"
+        case .entanglement: "Entanglement"
+        case .timeDilation: "Time Dilation"
+        case .accelerator: "Accelerators"
+        case .quantumUniverse: "Quarks to Cosmos"
         }
     }
 
@@ -77,6 +105,15 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .nebula: "Colourful clouds where stars are born and where they end."
         case .stars: "How stars are born, shine for ages, and end as embers or explosions."
         case .blackHole: "Places where gravity is so strong that not even light gets out."
+        case .atoms: "What everything is made of, and what is inside."
+        case .molecules: "How atoms join to make water, air and even you."
+        case .particles: "Electrons, quarks, neutrinos and more: meet the smallest things we know."
+        case .higgs: "The invisible field that gives particles their mass, and how it was found."
+        case .darkMatter: "The invisible stuff that holds galaxies together."
+        case .entanglement: "Two particles that stay linked, however far apart they are."
+        case .timeDilation: "Why a fast clock ticks slowly, and why your map needs Einstein."
+        case .accelerator: "Giant rings that smash particles together to see what is inside."
+        case .quantumUniverse: "How the tiniest particles built the stars, the galaxies and you."
         }
     }
 
@@ -93,6 +130,15 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .nebula: "cloud.fill"
         case .stars: "star.fill"
         case .blackHole: "circle.circle.fill"
+        case .atoms: "atom"
+        case .molecules: "point.3.connected.trianglepath.dotted"
+        case .particles: "circle.grid.3x3.fill"
+        case .higgs: "water.waves"
+        case .darkMatter: "eye.slash.fill"
+        case .entanglement: "arrow.left.arrow.right"
+        case .timeDilation: "stopwatch.fill"
+        case .accelerator: "bolt.fill"
+        case .quantumUniverse: "arrow.up.left.and.arrow.down.right"
         }
     }
 
@@ -109,6 +155,15 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .nebula: [Theme.rose, Color(red: 0.75, green: 0.3, blue: 0.8)]
         case .stars: [Color(red: 1, green: 0.88, blue: 0.45), Color(red: 1, green: 0.55, blue: 0.2)]
         case .blackHole: [Color(red: 1, green: 0.62, blue: 0.3), Color(red: 0.7, green: 0.22, blue: 0.12)]
+        case .atoms: [Theme.sky, Color(red: 0.25, green: 0.4, blue: 0.95)]
+        case .molecules: [Theme.mint, Color(red: 0.15, green: 0.6, blue: 0.55)]
+        case .particles: [Theme.gold, Theme.ember]
+        case .higgs: [Color(red: 1, green: 0.85, blue: 0.4), Color(red: 0.9, green: 0.5, blue: 0.15)]
+        case .darkMatter: [Theme.violet, Color(red: 0.3, green: 0.22, blue: 0.7)]
+        case .entanglement: [Theme.rose, Theme.violet]
+        case .timeDilation: [Color(red: 0.45, green: 0.85, blue: 1), Color(red: 0.2, green: 0.5, blue: 0.85)]
+        case .accelerator: [Theme.ember, Color(red: 0.85, green: 0.25, blue: 0.35)]
+        case .quantumUniverse: [Theme.violet, Color(red: 0.95, green: 0.35, blue: 0.7)]
         }
     }
 
@@ -256,6 +311,123 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
                            text: "Gas circling a black hole rubs together and gets so hot that it shines. We cannot see the black hole itself, but we can see this bright disc, and sometimes jets shooting out from the poles."),
                 LessonStep(title: "Giants at the centre",
                            text: "Almost every big galaxy has a giant black hole in the middle. In 2019 astronomers took the first picture of one, in a galaxy called M87. It has the mass of 6.5 billion Suns."),
+            ]
+        case .atoms:
+            [
+                LessonStep(title: "Everything is made of atoms",
+                           text: "You, your chair, the air and the stars are all made of tiny building blocks called atoms. They are so small that a few million would fit side by side across a full stop. This is a model of one carbon atom. Drag to look around it."),
+                LessonStep(title: "Inside an atom",
+                           text: "In the middle sits the nucleus, a tight ball of protons and neutrons. Much lighter electrons whizz around it. Protons have a positive charge and electrons a negative one, and that pull holds the atom together."),
+                LessonStep(title: "The number of protons is the recipe",
+                           text: "Count the protons to know what an atom is. One proton makes hydrogen, two make helium, six make carbon and eight make oxygen. There are 118 known kinds, called elements. Pick one below."),
+                LessonStep(title: "Mostly empty space",
+                           text: "Our model cheats: a real nucleus is tens of thousands of times smaller than its atom. If an atom were as big as a football stadium, the nucleus would be a pea on the centre spot. Yet almost all of the atom's weight is packed inside it."),
+                LessonStep(title: "A fuzzy cloud",
+                           text: "Electrons do not really circle like planets. Quantum physics says we can never know exactly where an electron is, only where it is likely to be. So scientists picture a fuzzy cloud. Switch between the two pictures."),
+            ]
+        case .molecules:
+            [
+                LessonStep(title: "Atoms join up",
+                           text: "Atoms rarely stay alone. When two or more join, they make a molecule. Two small hydrogen atoms and one oxygen atom make a molecule of water, which scientists write as H₂O."),
+                LessonStep(title: "Meet some molecules",
+                           text: "The same few kinds of atom make very different things. Oxygen gas, which we breathe in, is two oxygen atoms. Carbon dioxide, which we breathe out, is one carbon and two oxygens. Methane, the gas in many cookers, is one carbon and four hydrogens."),
+                LessonStep(title: "What holds them together?",
+                           text: "Atoms hold on to each other by sharing electrons. Each shared pair of electrons is called a bond. Some atoms share two pairs, which makes a stronger double bond. Turn on the electrons to see them."),
+                LessonStep(title: "Ice, water and steam",
+                           text: "A water molecule is bent, with an angle of about 104.5 degrees. In ice, the molecules lock into a pattern and only jiggle. In liquid water they slide past each other. In steam they fly apart. The molecules never change, only how they move."),
+                LessonStep(title: "The molecules of life",
+                           text: "Some molecules are enormous. DNA is shaped like a twisted ladder, called a double helix, and can hold billions of atoms. The order of its rungs is a code: the instructions for building a living thing, like you."),
+            ]
+        case .particles:
+            [
+                LessonStep(title: "Three famous particles",
+                           text: "Every atom is built from just three kinds of particle: protons, neutrons and electrons. Protons and neutrons weigh almost the same. An electron is far lighter: one proton weighs as much as about 1,836 electrons."),
+                LessonStep(title: "Inside a proton: quarks",
+                           text: "Protons and neutrons are not the smallest pieces. Each holds three even smaller particles called quarks. A proton has two up quarks and one down quark. A neutron has one up and two downs. Particles called gluons hold them together, like the strongest glue there is."),
+                LessonStep(title: "The matter family",
+                           text: "Scientists have found six kinds of quark and six kinds of lepton, the family the electron belongs to. Everyday things use only up quarks, down quarks and electrons. The heavier cousins are made in cosmic rays and particle colliders, and last only an instant. Pick each one."),
+                LessonStep(title: "Particles that carry forces",
+                           text: "Forces are carried by particles too. Photons, the particles of light, carry electricity and magnetism. Gluons carry the strong force. W and Z particles carry the weak force, which helps the Sun to shine. With the Higgs boson that makes 17 kinds on the chart, called the Standard Model. Gravity is not on it yet!"),
+                LessonStep(title: "Antimatter",
+                           text: "Every particle has an opposite twin made of antimatter. The electron's twin is the positron, found in 1932 by Carl Anderson. When a particle meets its twin, both vanish in a flash of energy. Hospitals use positrons to take pictures inside the body, called PET scans."),
+            ]
+        case .higgs:
+            [
+                LessonStep(title: "An invisible field",
+                           text: "All of space, even where it looks empty, is filled with something we cannot see or feel: the Higgs field. It is not made of atoms. It is simply there, everywhere. The dots below are a picture of it."),
+                LessonStep(title: "How particles get mass",
+                           text: "As particles move through the Higgs field, some feel it more than others. The more a particle feels the field, the more mass it has, and the harder it is to get moving. Light does not feel it at all, so light has no mass. Give each particle the same push and compare."),
+                LessonStep(title: "A ripple in the field",
+                           text: "In 1964 Peter Higgs, François Englert, Robert Brout and other scientists predicted this field. They said that if you hit it hard enough it would ripple, and the ripple would show up as a new particle: the Higgs boson. Smashing two protons together can do it. Watch!"),
+                LessonStep(title: "Gone in a flash",
+                           text: "A Higgs boson breaks apart almost as soon as it is made, long before it could reach a detector. Scientists look for the pieces it leaves behind, such as two flashes of light or four lighter particles, and work backwards like detectives."),
+                LessonStep(title: "Found at last",
+                           text: "On 4 July 2012, two teams at the Large Hadron Collider announced a new particle that matched the prediction. It is about 133 times heavier than a proton. One surprise: the Higgs field gives mass to the smallest particles, but most of your weight comes from the energy holding quarks together."),
+            ]
+        case .darkMatter:
+            [
+                LessonStep(title: "Something is missing",
+                           text: "Galaxies are held together by gravity, and gravity comes from mass. But when astronomers add up all the stars, gas and dust they can see in a galaxy, there is nowhere near enough to hold it together. Something else must be there."),
+                LessonStep(title: "Galaxies spin too fast",
+                           text: "In the 1970s the astronomer Vera Rubin measured how fast stars circle their galaxies. She expected stars far from the middle to move slowly, as the outer planets do around the Sun. Instead they raced around as fast as the inner ones. Compare the two below."),
+                LessonStep(title: "An invisible halo",
+                           text: "The best explanation is that each galaxy sits inside a huge ball of invisible material called dark matter. It does not shine, block light or bump into things. It passes straight through you. But its gravity holds the fast stars in. Turn the halo on."),
+                LessonStep(title: "How do we know it is there?",
+                           text: "Dark matter gives itself away through gravity. Its pull bends light from galaxies far behind it, as a lens does, so we can map where it is. Back in 1933 Fritz Zwicky saw galaxies in a cluster moving so fast that unseen mass had to be holding them."),
+                LessonStep(title: "Most of the universe is a mystery",
+                           text: "Everything we can see, all the stars, planets and people, makes up only about 5 percent of the universe. About 27 percent is dark matter, and about 68 percent is something even stranger called dark energy. Nobody has caught a dark matter particle yet. The hunt is on, deep underground and at giant colliders."),
+            ]
+        case .entanglement:
+            [
+                LessonStep(title: "Two things at once",
+                           text: "A coin on a table is heads or tails. But a tiny quantum particle can be in a mix of two states at once, like a spinning coin. This is called superposition. Only when you measure it does it settle on one answer, and nobody can say in advance which. Press Measure."),
+                LessonStep(title: "A linked pair",
+                           text: "Some particles are made as a pair that shares one single state. Neither has an answer of its own yet, but their answers are linked. The pair is said to be entangled. Here a source sends two entangled particles flying apart."),
+                LessonStep(title: "Measure one, know the other",
+                           text: "Measure one particle and it picks an answer at random. Its partner, measured the same way, always gives the opposite answer, however far apart they are. Press Measure again and again. You can never guess the result, but the two always go together."),
+                LessonStep(title: "Spooky, but no secret messages",
+                           text: "Albert Einstein did not like this and called it spooky action at a distance. Yet careful tests show it is real, and that the answers truly are not fixed in advance. Alain Aspect, John Clauser and Anton Zeilinger won the 2022 Nobel Prize for such tests. Because the results are random, entanglement cannot send a message faster than light."),
+                LessonStep(title: "What is it good for?",
+                           text: "Entanglement is now a tool. Quantum computers link their bits this way to tackle very hard problems. It can also make secret codes that reveal any eavesdropper. In 2017 a satellite called Micius sent entangled particles of light to two stations more than 1,200 kilometres apart."),
+            ]
+        case .timeDilation:
+            [
+                LessonStep(title: "Clocks can disagree",
+                           text: "It seems obvious that a second is the same for everyone. Albert Einstein showed that it is not. In his theory of relativity, the other great idea of modern physics, time passes at different rates depending on how fast you move and how strong gravity is. This is called time dilation."),
+                LessonStep(title: "Fast clocks tick slowly",
+                           text: "Seen from Earth, a clock on a speeding rocket runs slow. At everyday speeds the change is far too small to notice. Close to the speed of light it becomes huge. Slide the rocket's speed up and watch its clock fall behind."),
+                LessonStep(title: "The twin trip",
+                           text: "Imagine one twin flying to a star 5 light-years away and back at 99.5 percent of the speed of light. On Earth the trip takes about 10 years. For the traveller only about 1 year passes. The twins are no longer the same age! Press play."),
+                LessonStep(title: "Gravity slows time too",
+                           text: "Time also runs slower where gravity is stronger. A clock at the seaside ticks a tiny bit slower than one on a mountain top, and one far out in space ticks faster still. Scientists have measured this with super-accurate clocks."),
+                LessonStep(title: "Your map depends on it",
+                           text: "Satellites that guide phone maps carry very accurate clocks. Their speed makes the clocks lose 7 millionths of a second a day, but the weaker gravity up there makes them gain 45. Engineers correct for the difference. Without that, your map would drift by about 10 kilometres every day."),
+            ]
+        case .accelerator:
+            [
+                LessonStep(title: "The biggest machines on Earth",
+                           text: "To study the smallest things in nature, scientists build the biggest machines. The Large Hadron Collider at CERN, near Geneva, is a ring 27 kilometres around, buried about 100 metres under France and Switzerland."),
+                LessonStep(title: "Faster and faster",
+                           text: "Electric fields push tiny bunches of protons faster on every lap. Giant magnets, kept colder than outer space, bend their path around the ring. At full power the protons reach 99.9999991 percent of the speed of light and go round 11,245 times each second. Slide the power up."),
+                LessonStep(title: "Smash!",
+                           text: "Two beams race in opposite directions and are made to cross at four points. About a billion pairs of protons collide every second. The energy of each crash turns into new particles, because energy can become matter. Press Collide."),
+                LessonStep(title: "Giant cameras",
+                           text: "Around each crossing point sits a detector, a giant camera built in layers like an onion. Each layer tracks or stops a different kind of particle. The four big ones are called ATLAS, CMS, ALICE and LHCb. Magnets curve the tracks so scientists can tell the particles apart."),
+                LessonStep(title: "Accelerators all around us",
+                           text: "There are about 30,000 particle accelerators in the world, and most are not for research. Hospitals use them to treat cancer and factories use them to make computer chips. The World Wide Web was invented at CERN too, by Tim Berners-Lee in 1989, so that scientists could share their results."),
+            ]
+        case .quantumUniverse:
+            [
+                LessonStep(title: "From tiny to enormous",
+                           text: "Quarks make protons. Protons make atoms. Atoms make molecules, molecules make planets and people, and stars gather into galaxies. The rules of the very small build the very large. Slide from the smallest thing we know to one of the biggest."),
+                LessonStep(title: "A soup of particles",
+                           text: "Just after the Big Bang, 13.8 billion years ago, the universe was far too hot for atoms. It was a soup of free quarks and gluons. In the first millionths of a second it cooled enough for quarks to stick together in threes, making the first protons and neutrons."),
+                LessonStep(title: "The first atoms",
+                           text: "Within a few minutes, some protons and neutrons joined into the first atomic nuclei: mostly hydrogen and helium. It took another 380,000 years for the universe to cool enough for electrons to settle around them and make whole atoms."),
+                LessonStep(title: "Cooked inside stars",
+                           text: "Gravity pulled that hydrogen and helium into stars. Deep inside, stars squeeze small atoms together into bigger ones, such as carbon and oxygen. Exploding stars and colliding dead stars make the heaviest, like gold, and scatter them into space. The atoms in your body were made in stars."),
+                LessonStep(title: "The biggest puzzles",
+                           text: "Scientists think tiny quantum jitters in the newborn universe were stretched to enormous size and became the seeds of galaxies. But big questions remain. What is dark matter? Why is there more matter than antimatter? How does gravity fit with quantum physics? Perhaps you will find out."),
             ]
         }
     }

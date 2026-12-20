@@ -32,7 +32,7 @@ struct ChipPicker<Item: Hashable>: View {
 }
 
 /// Small captions under a slider, spread from end to end.
-private struct SliderScale: View {
+struct SliderScale: View {
     let labels: [String]
 
     var body: some View {

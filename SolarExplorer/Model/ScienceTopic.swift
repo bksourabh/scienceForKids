@@ -5,6 +5,7 @@ import SwiftUI
 enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
     case solarSystem
     case universe
+    case quantum
 
     var id: String { rawValue }
 
@@ -12,6 +13,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: "Our Solar System"
         case .universe: "The Universe"
+        case .quantum: "Quantum Physics"
         }
     }
 
@@ -20,6 +22,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: "Meet the Sun and planets, then find out why we have days, nights and seasons."
         case .universe: "Travel beyond the planets to stars, galaxies, nebulae, black holes and the Big Bang."
+        case .quantum: "Shrink down to atoms, quarks and the Higgs boson, and meet the strange rules of the very small."
         }
     }
 
@@ -28,6 +31,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: "See the Sun and planets up close, then discover why we have days, nights, seasons and a magnetic field."
         case .universe: "From the first moment of time to the galaxy next door: explore the biggest things there are."
+        case .quantum: "Everything is made of tiny particles that follow surprising rules. Zoom in to atoms and quarks, then see how they built the universe."
         }
     }
 
@@ -35,6 +39,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: "Sizes and distances are squeezed so everything fits. Planet imagery: Solar System Scope, CC BY 4.0."
         case .universe: "These scenes are models built to show the ideas. Sizes, distances and times are squeezed so everything fits."
+        case .quantum: "These scenes are models built to show the ideas. Real atoms and particles are far too small to see, and nothing here is to scale."
         }
     }
 
@@ -52,6 +57,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: "Space Quiz"
         case .universe: "Universe Quiz"
+        case .quantum: "Quantum Quiz"
         }
     }
 
@@ -60,6 +66,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: "quizBestScore"
         case .universe: "quizBestScore.universe"
+        case .quantum: "quizBestScore.quantum"
         }
     }
 
@@ -67,6 +74,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: [Theme.mint, Theme.sky]
         case .universe: [Theme.rose, Theme.violet]
+        case .quantum: [Theme.sky, Theme.violet]
         }
     }
 
@@ -74,6 +82,7 @@ enum ScienceTopic: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .solarSystem: Theme.ember
         case .universe: Theme.violet
+        case .quantum: Theme.sky
         }
     }
 }

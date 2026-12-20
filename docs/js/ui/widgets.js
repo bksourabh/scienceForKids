@@ -11,6 +11,12 @@ export const TINT = {
 export const row = (...children) => h('div', { class: 'w-row' }, ...children);
 /** Stack children with the standard gap. */
 export const column = (...children) => h('div', { class: 'w-col' }, ...children);
+/** A sentence about whatever is picked. `set(text)` changes it. */
+export function fact(text = '') {
+  const el = h('p', { class: 'w-fact', text });
+  return { el, set(next) { if (el.textContent !== next) el.textContent = next; } };
+}
+
 /** Small grey caption. */
 export const note = text => h('p', { class: 'w-note', text });
 
@@ -138,6 +144,14 @@ export function chipPicker({ items, value, tint = TINT.sky, label = '', onChange
       render();
     },
   };
+}
+
+/** A pill button that does something when pressed. `setLabel(text)` renames it. */
+export function actionButton({ label, icon: iconName = null, tint = TINT.sky, onClick = () => {} }) {
+  const text = h('span', { text: label });
+  const el = h('button', { type: 'button', class: 'chip action selected', style: { '--tint': tint }, onclick: onClick },
+    iconName ? icon(iconName, { size: 15, strokeWidth: 2.6 }) : null, text);
+  return { el, setLabel(next) { if (text.textContent !== next) text.textContent = next; } };
 }
 
 /** An on/off pill. `onChange(value)` fires on a click; `set(value)` updates it silently. */

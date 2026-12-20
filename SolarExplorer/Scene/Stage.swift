@@ -29,6 +29,10 @@ class Stage {
         BodyTag.registerComponent()
     }
 
+    /// Makes every name this much bigger. Scenes seen from far away set it to their camera distance,
+    /// so a name of a given size is as big on screen as it would be from one unit away.
+    var labelScale: Float = 1
+
     /// Advance animation. Called once per rendered frame.
     func update(dt: Float) {}
 
@@ -93,7 +97,7 @@ class Stage {
 
     @discardableResult
     func addLabel(_ text: String, size: CGFloat = 0.016, color: UIColor = .white, at position: SIMD3<Float>, to parent: Entity? = nil) -> Entity {
-        let label = SceneAssets.label(text, size: size, color: color)
+        let label = SceneAssets.label(text, size: size * CGFloat(labelScale), color: color)
         label.position = position
         (parent ?? root).addChild(label)
         billboards.append(label)

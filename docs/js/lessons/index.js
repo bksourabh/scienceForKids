@@ -20,4 +20,13 @@ export const LESSON_MODULES = {
   nebula: () => import('./nebula.js'),
   stars: () => import('./stars.js'),
   blackHole: () => import('./blackHole.js'),
+  atoms: () => import('./atoms.js'),
+  molecules: () => import('./molecules.js'),
+  particles: () => import('./particles.js'),
+  higgs: () => import('./higgs.js'),
+  darkMatter: () => import('./darkMatter.js'),
+  entanglement: () => import('./entanglement.js'),
+  timeDilation: () => import('./timeDilation.js'),
+  accelerator: () => import('./accelerator.js'),
+  quantumUniverse: () => import('./quantumUniverse.js'),
 };

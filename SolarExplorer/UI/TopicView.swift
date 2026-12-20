@@ -366,6 +366,69 @@ struct TopicArt: View {
         switch topic {
         case .solarSystem: OrreryArt()
         case .universe: GalaxyArt()
+        case .quantum: AtomArt()
+        }
+    }
+}
+
+/// Animated atom for the landing and topic pages: electrons circling a nucleus on three crossed rings.
+struct AtomArt: View {
+    private static let rings: [Double] = [0, .pi / 3, -.pi / 3]
+    private static let nucleus: [(x: Double, y: Double, proton: Bool)] = [
+        (0, 0, false), (-0.62, -0.42, true), (0.62, -0.42, false), (-0.7, 0.36, false), (0.7, 0.36, true), (0, -0.82, true), (0, 0.78, false),
+    ]
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+            Canvas { context, size in
+                let t = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600)
+                let centre = CGPoint(x: size.width / 2, y: size.height * 0.52)
+                let reach = size.width * 0.44, squash = 0.34
+
+                func place(_ lean: Double, _ angle: Double) -> CGPoint {
+                    let x = cos(angle) * reach, y = sin(angle) * reach * squash
+                    return CGPoint(x: centre.x + x * cos(lean) - y * sin(lean), y: centre.y + x * sin(lean) + y * cos(lean))
+                }
+                func disc(_ point: CGPoint, _ radius: Double) -> Path {
+                    Path(ellipseIn: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2))
+                }
+
+                // Kept inside the picture, so its edge never shows as a straight line.
+                let haze = min(reach * 0.75, centre.y, size.height - centre.y)
+                context.fill(disc(centre, haze), with: .radialGradient(Gradient(colors: [Theme.sky.opacity(0.4), Theme.violet.opacity(0.14), .clear]),
+                                                                       center: centre, startRadius: 0, endRadius: haze))
+                for lean in AtomArt.rings {
+                    var ring = context
+                    ring.translateBy(x: centre.x, y: centre.y)
+                    ring.rotate(by: .radians(lean))
+                    ring.stroke(Path(ellipseIn: CGRect(x: -reach, y: -reach * squash, width: reach * 2, height: reach * squash * 2)),
+                                with: .color(.white.opacity(0.2)), lineWidth: 1.2)
+                }
+                var electrons: [(lean: Double, angle: Double)] = []
+                for (ring, lean) in AtomArt.rings.enumerated() {
+                    for start in [0, Double.pi] {
+                        electrons.append((lean, start + Double(ring) * 1.3 + t * (0.9 - Double(ring) * 0.17)))
+                    }
+                }
+                func draw(_ electron: (lean: Double, angle: Double)) {
+                    let point = place(electron.lean, electron.angle)
+                    context.fill(disc(point, 15), with: .radialGradient(Gradient(colors: [Theme.sky.opacity(0.6), .clear]), center: point, startRadius: 0, endRadius: 15))
+                    context.fill(disc(point, 4.5), with: .color(Color(red: 0.85, green: 0.95, blue: 1)))
+                }
+                // Electrons on the far side of their ring first, then the nucleus, then the near ones.
+                for electron in electrons where sin(electron.angle) < 0 { draw(electron) }
+                let ball = 11.0
+                for part in AtomArt.nucleus {
+                    let point = CGPoint(x: centre.x + part.x * ball * 1.25, y: centre.y + part.y * ball * 1.25)
+                    let colour = part.proton ? Color(red: 0.95, green: 0.32, blue: 0.3) : Color(red: 0.62, green: 0.66, blue: 0.76)
+                    context.fill(disc(point, ball), with: .radialGradient(Gradient(stops: [.init(color: .white, location: 0), .init(color: colour, location: 0.35),
+                                                                                           .init(color: colour.opacity(0.55), location: 1)]),
+                                                                          center: CGPoint(x: point.x - 3, y: point.y - 4), startRadius: 0, endRadius: ball * 1.3))
+                }
+                for electron in electrons where sin(electron.angle) >= 0 { draw(electron) }
+            }
         }
     }
 }

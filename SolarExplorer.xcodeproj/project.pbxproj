@@ -23,6 +23,10 @@
 		5370DCE23FEB14E8F037A4CF /* 2k_saturn_ring_alpha.png in Resources */ = {isa = PBXBuildFile; fileRef = F4FE28072DD98ACAFA20D9B2 /* 2k_saturn_ring_alpha.png */; };
 		616AB95FFA0612016ACC8757 /* StarLifeStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3726ED98E721ABD68289B94C /* StarLifeStage.swift */; };
 		5BACE0B7EC75000000000002 /* SpaceObjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000001 /* SpaceObjects.swift */; };
+		5BACE0B7EC75000000000042 /* QuantumCosmosStages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000041 /* QuantumCosmosStages.swift */; };
+		5BACE0B7EC75000000000032 /* QuantumForceStages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000031 /* QuantumForceStages.swift */; };
+		5BACE0B7EC75000000000022 /* QuantumMatterStages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000021 /* QuantumMatterStages.swift */; };
+		5BACE0B7EC75000000000012 /* QuantumKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000011 /* QuantumKit.swift */; };
 		61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */; };
 		6FA570EB974174618512D133 /* ScienceTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB501687C927265E8732337D /* ScienceTopic.swift */; };
 		704FCA42D67E778A48A4B29D /* 2k_mercury.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FF5BE751030BEF4F66CEE8C6 /* 2k_mercury.jpg */; };
@@ -31,6 +35,7 @@
 		7CD30221CF9CD8017A94AEA8 /* StageController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E88ACD997D9C02235D1F00 /* StageController.swift */; };
 		7E453D5511D3F6E50FA61A9F /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */; };
 		7FC824004260F641636477BA /* UniverseLessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF138C888C156243D91B5C7 /* UniverseLessonViews.swift */; };
+		5BACE0B7EC75000000000112 /* QuantumLessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000111 /* QuantumLessonViews.swift */; };
 		8008E9A08B7F609B8B88D5F8 /* EarthOrbitStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */; };
 		8682F5B6B3A3E5052E0F6FD4 /* MagneticFieldLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C34DAF57034F0F21D00E12E2 /* MagneticFieldLessonView.swift */; };
 		8972C288E62CE182A26ABD71 /* EarthRotationStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC3E4DB6BD70E0D91DF04CF8 /* EarthRotationStage.swift */; };
@@ -66,6 +71,10 @@
 		345001CBC24BA2D1ABDE1B60 /* 2k_stars_milky_way.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_stars_milky_way.jpg; sourceTree = "<group>"; };
 		3726ED98E721ABD68289B94C /* StarLifeStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarLifeStage.swift; sourceTree = "<group>"; };
 		5BACE0B7EC75000000000001 /* SpaceObjects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceObjects.swift; sourceTree = "<group>"; };
+		5BACE0B7EC75000000000041 /* QuantumCosmosStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumCosmosStages.swift; sourceTree = "<group>"; };
+		5BACE0B7EC75000000000031 /* QuantumForceStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumForceStages.swift; sourceTree = "<group>"; };
+		5BACE0B7EC75000000000021 /* QuantumMatterStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumMatterStages.swift; sourceTree = "<group>"; };
+		5BACE0B7EC75000000000011 /* QuantumKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumKit.swift; sourceTree = "<group>"; };
 		3EB4C2D487A8F1D85FC27E6B /* OrbitLessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitLessonView.swift; sourceTree = "<group>"; };
 		4A161675AD44780A56733E61 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		61090D4089F721312779179C /* GalaxyStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalaxyStages.swift; sourceTree = "<group>"; };
@@ -87,6 +96,7 @@
 		AFDEDC6AC8654C95B6E778F3 /* 2k_earth_clouds.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_clouds.jpg; sourceTree = "<group>"; };
 		B6BF555BF25825C32A3836BF /* SolarSystemStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarSystemStage.swift; sourceTree = "<group>"; };
 		BCF138C888C156243D91B5C7 /* UniverseLessonViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniverseLessonViews.swift; sourceTree = "<group>"; };
+		5BACE0B7EC75000000000111 /* QuantumLessonViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantumLessonViews.swift; sourceTree = "<group>"; };
 		BCFE85471769FC1742B9C06C /* Quiz.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quiz.swift; sourceTree = "<group>"; };
 		BD8FAE7EE9E4E06D52BB523C /* DeepSpaceStages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSpaceStages.swift; sourceTree = "<group>"; };
 		C04D2E5B6CC25BCC1B6BE348 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
@@ -139,6 +149,10 @@
 				A8E88ACD997D9C02235D1F00 /* StageController.swift */,
 				3726ED98E721ABD68289B94C /* StarLifeStage.swift */,
 				5BACE0B7EC75000000000001 /* SpaceObjects.swift */,
+				5BACE0B7EC75000000000041 /* QuantumCosmosStages.swift */,
+				5BACE0B7EC75000000000031 /* QuantumForceStages.swift */,
+				5BACE0B7EC75000000000021 /* QuantumMatterStages.swift */,
+				5BACE0B7EC75000000000011 /* QuantumKit.swift */,
 			);
 			path = Scene;
 			sourceTree = "<group>";
@@ -180,6 +194,7 @@
 				974DADD9D46E14A13AD33C44 /* RotationLessonView.swift */,
 				857FE34D99EE54C8433B673E /* SeasonsLessonView.swift */,
 				BCF138C888C156243D91B5C7 /* UniverseLessonViews.swift */,
+				5BACE0B7EC75000000000111 /* QuantumLessonViews.swift */,
 			);
 			path = Lessons;
 			sourceTree = "<group>";
@@ -347,9 +362,14 @@
 				7CD30221CF9CD8017A94AEA8 /* StageController.swift in Sources */,
 				616AB95FFA0612016ACC8757 /* StarLifeStage.swift in Sources */,
 				5BACE0B7EC75000000000002 /* SpaceObjects.swift in Sources */,
+				5BACE0B7EC75000000000042 /* QuantumCosmosStages.swift in Sources */,
+				5BACE0B7EC75000000000032 /* QuantumForceStages.swift in Sources */,
+				5BACE0B7EC75000000000022 /* QuantumMatterStages.swift in Sources */,
+				5BACE0B7EC75000000000012 /* QuantumKit.swift in Sources */,
 				C7D3426F27B63C6B20554DD5 /* Theme.swift in Sources */,
 				9B6051311B6DC31EC27D6E69 /* TopicView.swift in Sources */,
 				7FC824004260F641636477BA /* UniverseLessonViews.swift in Sources */,
+				5BACE0B7EC75000000000112 /* QuantumLessonViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

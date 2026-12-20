@@ -35,6 +35,8 @@ export function lessonScreen(root, { id, step: startStep = 0, navigate, setQuery
     const stage = definition.createStage();
     const steps = lesson.steps;
     let step = Math.min(Math.max(startStep, 0), steps.length - 1);
+    // Put right an address that asked for a step this lesson does not have.
+    setQuery({ step: step || null });
     let storyHidden = false;
 
     screen = stageScreen(root, {

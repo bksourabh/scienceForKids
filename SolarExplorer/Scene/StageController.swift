@@ -327,7 +327,7 @@ final class StageController: NSObject, ObservableObject {
                 holder.scale = SIMD3(repeating: scale)
                 holder.position = SIMD3(0, stage.arLift * scale / stage.arScale, 0)
                 holder.orientation = simd_quatf(angle: arYaw, axis: SIMD3(0, 1, 0))
-                stage.frame(camera: view.cameraTransform, labelReference: 1.1)
+                stage.frame(camera: view.cameraTransform, labelReference: 1.1 * stage.labelScale)
             } else {
                 updateReticle(in: view)
             }

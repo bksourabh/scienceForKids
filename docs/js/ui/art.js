@@ -147,9 +147,49 @@ function galaxyArt() {
   });
 }
 
+const ATOM_RINGS = [0, Math.PI / 3, -Math.PI / 3];
+const NUCLEUS = [[0, 0, 0], [-0.62, -0.42, 1], [0.62, -0.42, 0], [-0.7, 0.36, 0], [0.7, 0.36, 1], [0, -0.82, 1], [0, 0.78, 0]];
+
+/** Animated atom: electrons circling a nucleus on three crossed rings. */
+function atomArt() {
+  return animatedCanvas('topic-art', (context, width, height, t) => {
+    const cx = width / 2, cy = height * 0.52;
+    const reach = Math.min(width * 0.44, 270), squash = 0.34;
+    const place = (lean, angle) => {
+      const x = Math.cos(angle) * reach, y = Math.sin(angle) * reach * squash;
+      return [cx + x * Math.cos(lean) - y * Math.sin(lean), cy + x * Math.sin(lean) + y * Math.cos(lean)];
+    };
+    // Kept inside the picture, so its edge never shows as a straight line.
+    const haze = Math.min(reach * 0.75, cy, height - cy);
+    disc(context, cx, cy, haze, radial(context, cx, cy, 0, haze, [[0, rgba(SKY, 0.4)], [0.5, rgba(VIOLET, 0.14)], [1, rgba(VIOLET, 0)]]));
+    context.lineWidth = 1.2;
+    context.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    for (const lean of ATOM_RINGS) {
+      context.beginPath();
+      context.ellipse(cx, cy, reach, reach * squash, lean, 0, Math.PI * 2);
+      context.stroke();
+    }
+    const electrons = ATOM_RINGS.flatMap((lean, ring) => [0, Math.PI].map(start => ({ lean, angle: start + ring * 1.3 + t * (0.9 - ring * 0.17) })));
+    const drawElectron = ({ lean, angle }) => {
+      const [x, y] = place(lean, angle);
+      disc(context, x, y, 15, radial(context, x, y, 0, 15, [[0, rgba(SKY, 0.6)], [1, rgba(SKY, 0)]]));
+      disc(context, x, y, 4.5, '#d9f1ff');
+    };
+    // Electrons on the far side of their ring first, then the nucleus, then the near ones.
+    electrons.filter(e => Math.sin(e.angle) < 0).forEach(drawElectron);
+    const size = 11;
+    for (const [x, y, proton] of NUCLEUS) {
+      const px = cx + x * size * 1.25, py = cy + y * size * 1.25;
+      const colour = proton ? '#f2524d' : '#9ea8c2';
+      disc(context, px, py, size, radial(context, px - 3, py - 4, 0, size * 1.3, [[0, '#ffffff'], [0.35, colour], [1, rgba(colour, 0.55)]]));
+    }
+    electrons.filter(e => Math.sin(e.angle) >= 0).forEach(drawElectron);
+  });
+}
+
 /** The picture that stands for a topic. */
 export function topicArt(topic) {
-  return topic.id === 'universe' ? galaxyArt() : orreryArt();
+  return topic.id === 'universe' ? galaxyArt() : topic.id === 'quantum' ? atomArt() : orreryArt();
 }
 
 /** Gently twinkling stars behind the scrolling pages. */

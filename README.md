@@ -17,6 +17,12 @@ the James Webb Space Telescope and Voyager 1), and teaches four lessons step by 
 The second topic, **The Universe**, has seven lessons, each a 3D scene that also works in AR:
 the Big Bang, galaxies, the Milky Way, Andromeda and our neighbours, nebulae, stars and their life cycles, and black holes.
 
+The third topic, **Quantum Physics**, has nine lessons:
+atoms, molecules, the particle zoo (protons, neutrons, electrons, quarks and the rest of the Standard Model),
+the Higgs boson, dark matter, quantum entanglement, time dilation, particle accelerators,
+and how quarks, atoms and the universe fit together.
+Its scenes are models built to show the ideas: real atoms and particles are far too small to see, and nothing in them is to scale.
+
 Each topic has a **quiz** that draws 8 multiple-choice questions from a bank covering its lessons.
 
 In the app, every scene (the solar system and each lesson) can be switched between **3D** and **AR**.
@@ -33,7 +39,7 @@ open SolarExplorer.xcodeproj
 
 - **AR needs a real device.** Select the SolarExplorer target → Signing & Capabilities → choose your Team,
   then run on an iPhone. The Simulator shows the 3D mode and lessons only.
-- `./run.sh <name> [-startRoute topic|explorer|ar|orbit|rotation|seasons] [-startStep n] [-startBody saturn]`
+- `./run.sh <name> [-startRoute topic|universe|quantum|explorer|ar|quiz|universequiz|quantumquiz|<lesson id>] [-startStep n] [-startBody saturn]`
   builds, launches in the booted Simulator and saves a screenshot to `build/shots/`.
 
 ## How it is built

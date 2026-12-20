@@ -330,9 +330,12 @@ export function ringMaterial() {
     { ...TRANSPARENT, side: THREE.DoubleSide });
 }
 
-/** Painted metal (`shine` 0...1) or bare rock (`shine` below 0), lit by a Sun at the centre of the stage. */
-export function craftMaterial(color, shine) {
-  return shader(CRAFT, { tint: { value: col(color).clone() }, sunPosition: { value: v3() }, shine: { value: shine } });
+/**
+ * Painted metal (`shine` 0...1) or bare rock (`shine` below 0), lit from `light` (a world position;
+ * by default a Sun at the centre of the stage).
+ */
+export function craftMaterial(color, shine, light = null) {
+  return shader(CRAFT, { tint: { value: col(color).clone() }, sunPosition: { value: light ? light.clone() : v3() }, shine: { value: shine } });
 }
 
 /** Flat unlit colour (Swift: SceneAssets.glow). `color` is anything `col()` accepts. */

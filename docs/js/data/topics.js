@@ -28,6 +28,18 @@ export const TOPICS = [
     quizColors: ['#ff668c', '#9e80ff'],
     glow: '#9e80ff',
   },
+  {
+    id: 'quantum',
+    title: 'Quantum Physics',
+    summary: 'Shrink down to atoms, quarks and the Higgs boson, and meet the strange rules of the very small.',
+    introduction: 'Everything is made of tiny particles that follow surprising rules. Zoom in to atoms and quarks, then see how they built the universe.',
+    footnote: 'These scenes are models built to show the ideas. Real atoms and particles are far too small to see, and nothing here is to scale.',
+    hasExplorer: false,
+    quizTitle: 'Quantum Quiz',
+    bestScoreKey: 'quizBestScore.quantum',
+    quizColors: ['#6bccff', '#9e80ff'],
+    glow: '#6bccff',
+  },
 ];
 
 export const topicById = id => TOPICS.find(topic => topic.id === id);
