@@ -91,6 +91,7 @@ struct HomeView: View {
         case .lesson(.andromeda): AndromedaLessonView()
         case .lesson(.nebula): NebulaLessonView()
         case .lesson(.stars): StarsLessonView()
+        case .lesson(.solarLife): SolarLifeLessonView()
         case .lesson(.blackHole): BlackHoleLessonView()
         case .lesson(.atoms): AtomsLessonView()
         case .lesson(.molecules): MoleculesLessonView()

@@ -475,6 +475,135 @@ struct StarsLessonView: View {
     }
 }
 
+// MARK: - The life of a solar system
+
+struct SolarLifeLessonView: View {
+    @StateObject private var controller = StageController(stage: SolarLifeStage())
+    @State private var step = UserDefaults.standard.integer(forKey: "startStep")
+    @State private var isPlaying = false
+    @State private var kind = SolarLifeStage.Kind.sunLike
+
+    private var stage: SolarLifeStage { controller.stage as! SolarLifeStage }
+
+    var body: some View {
+        LessonScaffold(lesson: .solarLife, controller: controller, step: $step, arSubject: "the solar system") {
+            if step >= 5 {
+                VStack(spacing: 10) {
+                    ChipPicker(items: SolarLifeStage.Kind.allCases, selection: $kind, tint: Theme.mint) { name(of: $0) }
+                    HStack(spacing: 8) {
+                        StatTile(label: "Star shines for", value: lifetime, symbol: "hourglass", tint: Theme.gold)
+                        StatTile(label: "For its planets", value: outlook, symbol: "globe.americas.fill", tint: Theme.sky)
+                    }
+                }
+            } else {
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { _ in
+                    lifeWidget(time: stage.time)
+                }
+            }
+        }
+        .onChange(of: step, initial: true) { _, value in configure(step: value) }
+        .onChange(of: isPlaying) { _, value in stage.isPlaying = value }
+        .onChange(of: kind) { _, value in if step >= 5 { stage.showcase = value } }
+        .onAppear { controller.verticalBias = 0.2 }
+    }
+
+    private func lifeWidget(time: Double) -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                StatTile(label: "Age of the Sun", value: ageText(time), symbol: "hourglass", tint: Theme.gold)
+                StatTile(label: "What is happening", value: phaseText(time), symbol: "sparkles", tint: Theme.sky)
+            }
+            HStack(spacing: 12) {
+                PlayButton(isPlaying: $isPlaying)
+                VStack(spacing: 2) {
+                    Slider(value: Binding(get: { time }, set: { stage.time = $0 }), in: 0...1)
+                        .tint(Theme.mint)
+                        .accessibilityLabel("Time in the life of the solar system")
+                        .accessibilityValue(phaseText(time))
+                    SliderScale(labels: ["Birth", "Today", "Red giant", "White dwarf"])
+                }
+            }
+        }
+    }
+
+    private func ageText(_ time: Double) -> String {
+        let years = SolarLifeStage.age(at: time)
+        switch years {
+        case ..<1e6: return "Just born"
+        case ..<9.995e8: return String(format: "%.0f million years", years / 1e6)
+        default: return String(format: "%.1f billion years", years / 1e9)
+        }
+    }
+
+    private func phaseText(_ time: Double) -> String {
+        switch SolarLifeStage.phase(at: time) {
+        case .cloud: "Cloud of gas and dust"
+        case .forming: "Planets are forming"
+        case .young: "Steady sunshine"
+        case .today: "Today"
+        case .warming: "Sun grows brighter"
+        case .dry: "Earth has no oceans"
+        case .swelling: "The Sun swells up"
+        case .giant: "Red giant"
+        case .shedding: "Shedding its layers"
+        case .dwarf: "White dwarf"
+        }
+    }
+
+    private func name(of kind: SolarLifeStage.Kind) -> String {
+        switch kind {
+        case .redDwarf: "Red dwarf"
+        case .sunLike: "Like the Sun"
+        case .blueGiant: "Blue giant"
+        }
+    }
+
+    private var lifetime: String {
+        switch kind {
+        case .redDwarf: "Trillions of years"
+        case .sunLike: "10 billion years"
+        case .blueGiant: "A few million years"
+        }
+    }
+
+    private var outlook: String {
+        switch kind {
+        case .redDwarf: "Steady light for ages"
+        case .sunLike: "Billions of calm years"
+        case .blueGiant: "Barely time to form"
+        }
+    }
+
+    private func configure(step: Int) {
+        // Where each step starts on the timeline, the stretch it plays over and for how many seconds,
+        // and whether it plays by itself.
+        let today = SolarLifeStage.today
+        let plans: [(time: Double, from: Double, until: Double, seconds: Double, plays: Bool)] = [
+            (0, 0, 0.125, 10, true), (today, 0, 1, 32, false), (today, today, 0.5, 9, true),
+            (0.5, 0.5, 0.745, 11, true), (0.7, 0.7, 1, 12, true), (today, 0, 1, 32, false),
+        ]
+        let plan = plans[min(step, plans.count - 1)]
+        isPlaying = plan.plays
+        stage.isPlaying = plan.plays
+        stage.playFrom = plan.from
+        stage.playUntil = plan.until
+        stage.playSeconds = plan.seconds
+        stage.time = plan.time
+        if step >= 5 { kind = .sunLike }
+        stage.showcase = step >= 5 ? .sunLike : nil
+
+        let base = stage.defaultPose
+        switch step {
+        case 0: controller.setPose(yaw: 0.3, pitch: 0.6, distance: 2.5)
+        case 1: controller.setPose(yaw: base.yaw, pitch: base.pitch, distance: base.distance)
+        case 2: controller.setPose(yaw: 0.9, pitch: 0.6, distance: 1.25)
+        case 3: controller.setPose(yaw: 0.2, pitch: 0.5, distance: 1.9)
+        case 4: controller.setPose(yaw: -0.3, pitch: 0.6, distance: 3.4)
+        default: controller.setPose(yaw: base.yaw, pitch: 0.55, distance: 2.4)
+        }
+    }
+}
+
 // MARK: - Black holes
 
 struct BlackHoleLessonView: View {

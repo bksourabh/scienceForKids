@@ -33,9 +33,12 @@ BITRATE = 40000
 #: The voice comes out quiet; this brings it up to the level of ordinary speech recordings.
 GAIN = 1.8
 #: Seconds of quiet before the first line, between lines and after the last one.
-LEAD, GAP, TAIL = 0.06, 0.45, 0.25
+LEAD, GAP, TAIL = 0.1, 0.55, 0.15
+#: The voice leaves about half a second of silence around everything it says; anything quieter than
+#: this is cut away, except for a short margin (seconds) so that soft first and last sounds survive.
+QUIET, MARGIN = 0.004, 0.06
 #: Bump this after changing `spoken` or `SAY` so old clips are replaced.
-WORDING = 1
+WORDING = 2
 
 #: Written form → what the voice should read. Applied in order, before anything else.
 REPLACE = [
@@ -56,6 +59,7 @@ SAY = {
     "Galilei": "ɡˌæləlˈAi",
     "Brout": "bɹˈu",
     "Clauser": "klˈWzəɹ",
+    "superposition": "sˌupəɹpəzˈɪʃən",  # the voice's dictionary drops the first p
 }
 
 
@@ -65,6 +69,9 @@ def spoken(line: str) -> str:
         line = re.sub(pattern, replacement, line)
     for word, sounds in SAY.items():
         line = re.sub(rf"\b{re.escape(word)}\b", f"[{word}](/{sounds}/)", line)
+    # Titles and quiz answers have no full stop; with one, the voice finishes them like a sentence.
+    if line and line[-1] not in ".!?":
+        line += "."
     return line
 
 
@@ -107,8 +114,13 @@ def speak(pipeline, text):
     parts = [quiet(LEAD)]
     lines = text.split("\n")
     for index, line in enumerate(lines):
-        for result in pipeline(spoken(line), voice=VOICE, speed=SPEED, split_pattern=None):
-            parts.append(np.asarray(result.audio, dtype=np.float32))
+        said = np.concatenate([np.asarray(result.audio, dtype=np.float32)
+                               for result in pipeline(spoken(line), voice=VOICE, speed=SPEED, split_pattern=None)])
+        heard = np.nonzero(np.abs(said) > QUIET)[0]
+        if len(heard):
+            margin = int(RATE * MARGIN)
+            said = said[max(heard[0] - margin, 0):heard[-1] + margin]
+        parts.append(said)
         parts.append(quiet(TAIL if index == len(lines) - 1 else GAP))
     audio = np.concatenate(parts) * GAIN
     # Round off the few loudest peaks instead of cutting them flat.
@@ -135,7 +147,8 @@ def main():
 
     import soundfile
     OUT.mkdir(parents=True, exist_ok=True)
-    settings = {"voice": VOICE, "speed": SPEED, "bitrate": BITRATE, "gain": GAIN, "pauses": [LEAD, GAP, TAIL], "wording": WORDING}
+    settings = {"voice": VOICE, "speed": SPEED, "bitrate": BITRATE, "gain": GAIN, "pauses": [LEAD, GAP, TAIL],
+                "trim": [QUIET, MARGIN], "wording": WORDING}
     previous = json.loads(SETTINGS.read_text()) if SETTINGS.exists() else None
     everything = args.force or (previous != settings and not args.only)
 

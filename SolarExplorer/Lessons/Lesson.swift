@@ -16,6 +16,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
     case andromeda
     case nebula
     case stars
+    case solarLife
     case blackHole
     case atoms
     case molecules
@@ -32,7 +33,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
     var topic: ScienceTopic {
         switch self {
         case .orbit, .rotation, .seasons, .magnet: .solarSystem
-        case .bigBang, .galaxies, .milkyWay, .andromeda, .nebula, .stars, .blackHole: .universe
+        case .bigBang, .galaxies, .milkyWay, .andromeda, .nebula, .stars, .solarLife, .blackHole: .universe
         case .atoms, .molecules, .particles, .higgs, .darkMatter, .entanglement, .timeDilation, .accelerator, .quantumUniverse: .quantum
         }
     }
@@ -54,6 +55,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .andromeda: "Andromeda and Our Neighbours"
         case .nebula: "Nebulae: Where Stars Are Born"
         case .stars: "Stars and Their Life Cycles"
+        case .solarLife: "The Life of a Solar System"
         case .blackHole: "Black Holes"
         case .atoms: "Atoms: The Building Blocks"
         case .molecules: "Molecules: Atoms Join Up"
@@ -79,6 +81,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .andromeda: "Andromeda"
         case .nebula: "Nebulae"
         case .stars: "Life of a Star"
+        case .solarLife: "A Solar System's Life"
         case .blackHole: "Black Holes"
         case .atoms: "Atoms"
         case .molecules: "Molecules"
@@ -104,6 +107,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .andromeda: "Meet the galaxy next door, and see what may happen when it arrives."
         case .nebula: "Colourful clouds where stars are born and where they end."
         case .stars: "How stars are born, shine for ages, and end as embers or explosions."
+        case .solarLife: "How long the Sun and its planets last, from their birth together to their far-off ending."
         case .blackHole: "Places where gravity is so strong that not even light gets out."
         case .atoms: "What everything is made of, and what is inside."
         case .molecules: "How atoms join to make water, air and even you."
@@ -129,6 +133,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .andromeda: "binoculars.fill"
         case .nebula: "cloud.fill"
         case .stars: "star.fill"
+        case .solarLife: "hourglass"
         case .blackHole: "circle.circle.fill"
         case .atoms: "atom"
         case .molecules: "point.3.connected.trianglepath.dotted"
@@ -154,6 +159,7 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
         case .andromeda: [Theme.violet, Color(red: 0.4, green: 0.3, blue: 0.9)]
         case .nebula: [Theme.rose, Color(red: 0.75, green: 0.3, blue: 0.8)]
         case .stars: [Color(red: 1, green: 0.88, blue: 0.45), Color(red: 1, green: 0.55, blue: 0.2)]
+        case .solarLife: [Color(red: 0.45, green: 0.9, blue: 0.85), Color(red: 0.2, green: 0.45, blue: 0.9)]
         case .blackHole: [Color(red: 1, green: 0.62, blue: 0.3), Color(red: 0.7, green: 0.22, blue: 0.12)]
         case .atoms: [Theme.sky, Color(red: 0.25, green: 0.4, blue: 0.95)]
         case .molecules: [Theme.mint, Color(red: 0.15, green: 0.6, blue: 0.55)]
@@ -298,6 +304,21 @@ enum Lesson: String, CaseIterable, Identifiable, Hashable {
                            text: "A star like our Sun shines steadily for about 10 billion years. Ours is about halfway through. Later it will swell into a red giant, puff its outer layers into space and leave a small, hot core called a white dwarf."),
                 LessonStep(title: "Giant stars live fast",
                            text: "A star much heavier than the Sun burns out in a few million years. It swells into a red supergiant and then explodes as a supernova. What remains is a tiny neutron star or a black hole. The explosion spreads the material that makes new stars and planets."),
+            ]
+        case .solarLife:
+            [
+                LessonStep(title: "A family born together",
+                           text: "The Sun and its planets are one family. About 4.6 billion years ago, gravity pulled a cloud of gas and dust into a spinning disc. The middle became the Sun. Within about 100 million years, the leftover gas and dust had clumped into the planets. Press play to watch."),
+                LessonStep(title: "The long, steady years",
+                           text: "A star like the Sun shines steadily for about 10 billion years, and its planets circle it the whole time. Our solar system is 4.6 billion years old, so it is nearly halfway. Earth has already been around the Sun more than 4 billion times!"),
+                LessonStep(title: "A slowly warming Sun",
+                           text: "The Sun grows a little brighter as it ages: about 10 percent every billion years. In roughly a billion years, Earth will be too hot to keep its oceans. That is a very long way off. People have only been around for about 300,000 years."),
+                LessonStep(title: "The Sun becomes a red giant",
+                           text: "About 5 billion years from now, the Sun will run low on the hydrogen fuel in its core. It will swell into a red giant, more than 200 times wider than today, and swallow Mercury and Venus. Earth may be swallowed too, or left as a scorched rock. Astronomers are not sure."),
+                LessonStep(title: "Planets can outlive their star",
+                           text: "At the end the Sun puffs its outer layers into space and shrinks to a white dwarf, a hot ember about the size of Earth. It has lost almost half of its material, so its pull is weaker and the planets that are left drift out to wider orbits. They keep circling in the cold and dark for billions of years more."),
+                LessonStep(title: "Other stars, other lifetimes",
+                           text: "Not every family lasts as long as ours. A giant blue star burns out in a few million years, hardly long enough for planets to finish forming. A small red dwarf shines for trillions of years, so its planets could stay warm far longer than the universe has existed so far. Pick a star."),
             ]
         case .blackHole:
             [

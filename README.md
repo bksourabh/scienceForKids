@@ -14,8 +14,9 @@ the James Webb Space Telescope and Voyager 1), and teaches four lessons step by 
 3. **Seasons and daylight** – how the tilt changes sunrise and sunset times through the year, for different cities.
 4. **Earth's magnetic field** – field lines, why a compass points north, the solar wind and auroras.
 
-The second topic, **The Universe**, has seven lessons, each a 3D scene that also works in AR:
-the Big Bang, galaxies, the Milky Way, Andromeda and our neighbours, nebulae, stars and their life cycles, and black holes.
+The second topic, **The Universe**, has eight lessons, each a 3D scene that also works in AR:
+the Big Bang, galaxies, the Milky Way, Andromeda and our neighbours, nebulae, stars and their life cycles,
+the life of a solar system (how long the Sun and its planets last, from their birth to the white dwarf at the end), and black holes.
 
 The third topic, **Quantum Physics**, has nine lessons:
 atoms, molecules, the particle zoo (protons, neutrons, electrons, quarks and the rest of the Standard Model),
