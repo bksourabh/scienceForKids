@@ -28,7 +28,7 @@
 		5BACE0B7EC75000000000032 /* QuantumForceStages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000031 /* QuantumForceStages.swift */; };
 		5BACE0B7EC75000000000022 /* QuantumMatterStages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000021 /* QuantumMatterStages.swift */; };
 		5BACE0B7EC75000000000012 /* QuantumKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BACE0B7EC75000000000011 /* QuantumKit.swift */; };
-		61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */; };
+		61BCFAECEB19730250B12C88 /* ScienceForKidsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22498948122BAE3C19BC11F9 /* ScienceForKidsApp.swift */; };
 		6FA570EB974174618512D133 /* ScienceTopic.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB501687C927265E8732337D /* ScienceTopic.swift */; };
 		704FCA42D67E778A48A4B29D /* 2k_mercury.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FF5BE751030BEF4F66CEE8C6 /* 2k_mercury.jpg */; };
 		7A2CD352DA2B0B24B8126E12 /* 2k_earth_daymap.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C6BE66DCCC3F407AD0B2D176 /* 2k_earth_daymap.jpg */; };
@@ -66,7 +66,7 @@
 
 /* Begin PBXFileReference section */
 		2048DFE962B24065B43CF7ED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarExplorerApp.swift; sourceTree = "<group>"; };
+		22498948122BAE3C19BC11F9 /* ScienceForKidsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScienceForKidsApp.swift; sourceTree = "<group>"; };
 		28AB019EE2F0A4284D3F2801 /* 2k_neptune.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_neptune.jpg; sourceTree = "<group>"; };
 		2B22E940F05713427A22CD10 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
 		2D0A1860C9DCBE14B87213A5 /* SceneAssets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneAssets.swift; sourceTree = "<group>"; };
@@ -85,7 +85,7 @@
 		62134968D23B3583A906CDA2 /* 2k_earth_nightmap.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_earth_nightmap.jpg; sourceTree = "<group>"; };
 		621C5566D0B1D5D162E4B278 /* EarthOrbitStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarthOrbitStage.swift; sourceTree = "<group>"; };
 		7130748731D7275229ED04F8 /* 2k_jupiter.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = 2k_jupiter.jpg; sourceTree = "<group>"; };
-		71C3D374D07F7F4F269A8741 /* Solar Explorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Solar Explorer.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		71C3D374D07F7F4F269A8741 /* scienceForKids.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = scienceForKids.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		77ED875556DAC111B3D57F06 /* MagneticFieldStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticFieldStage.swift; sourceTree = "<group>"; };
 		786A7E5A7150D3769C1579B4 /* TopicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicView.swift; sourceTree = "<group>"; };
 		7F1329A2875BC29EFE17F2EA /* Lesson.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lesson.swift; sourceTree = "<group>"; };
@@ -124,7 +124,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
-		0A2A1A871F6803C3D0D9BCD1 /* SolarExplorer */ = {
+		0A2A1A871F6803C3D0D9BCD1 /* scienceForKids */ = {
 			isa = PBXGroup;
 			children = (
 				2048DFE962B24065B43CF7ED /* Assets.xcassets */,
@@ -135,7 +135,7 @@
 				2CC56CA9A3CFD0DD24E4938A /* Scene */,
 				DDDC5B46E1E26DF18CF75D09 /* UI */,
 			);
-			path = SolarExplorer;
+			path = scienceForKids;
 			sourceTree = "<group>";
 		};
 		2CC56CA9A3CFD0DD24E4938A /* Scene */ = {
@@ -167,7 +167,7 @@
 		507FBCC222643A8B565E0C8E = {
 			isa = PBXGroup;
 			children = (
-				0A2A1A871F6803C3D0D9BCD1 /* SolarExplorer */,
+				0A2A1A871F6803C3D0D9BCD1 /* scienceForKids */,
 				8ADEDFADC09FB1638747C88F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -186,7 +186,7 @@
 		8ADEDFADC09FB1638747C88F /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				71C3D374D07F7F4F269A8741 /* Solar Explorer.app */,
+				71C3D374D07F7F4F269A8741 /* scienceForKids.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -218,7 +218,7 @@
 		D597CA51B929234F1E774139 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				22498948122BAE3C19BC11F9 /* SolarExplorerApp.swift */,
+				22498948122BAE3C19BC11F9 /* ScienceForKidsApp.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -261,9 +261,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		9102C73B2392CB610E439128 /* SolarExplorer */ = {
+		9102C73B2392CB610E439128 /* scienceForKids */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C66FDFA25CF792801997EDED /* Build configuration list for PBXNativeTarget "SolarExplorer" */;
+			buildConfigurationList = C66FDFA25CF792801997EDED /* Build configuration list for PBXNativeTarget "scienceForKids" */;
 			buildPhases = (
 				33C2B013BE45D46D20937DB2 /* Sources */,
 				A3160635D24B0CFA573380B6 /* Resources */,
@@ -272,11 +272,11 @@
 			);
 			dependencies = (
 			);
-			name = SolarExplorer;
+			name = scienceForKids;
 			packageProductDependencies = (
 			);
-			productName = SolarExplorer;
-			productReference = 71C3D374D07F7F4F269A8741 /* Solar Explorer.app */;
+			productName = scienceForKids;
+			productReference = 71C3D374D07F7F4F269A8741 /* scienceForKids.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -293,7 +293,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 3FD778BAB303F694F71E4A70 /* Build configuration list for PBXProject "SolarExplorer" */;
+			buildConfigurationList = 3FD778BAB303F694F71E4A70 /* Build configuration list for PBXProject "scienceForKids" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -307,7 +307,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				9102C73B2392CB610E439128 /* SolarExplorer */,
+				9102C73B2392CB610E439128 /* scienceForKids */,
 			);
 		};
 /* End PBXProject section */
@@ -365,7 +365,7 @@
 				6FA570EB974174618512D133 /* ScienceTopic.swift in Sources */,
 				EB6DE42203FCAAE97AB36312 /* SeasonsLessonView.swift in Sources */,
 				7E453D5511D3F6E50FA61A9F /* Shaders.metal in Sources */,
-				61BCFAECEB19730250B12C88 /* SolarExplorerApp.swift in Sources */,
+				61BCFAECEB19730250B12C88 /* ScienceForKidsApp.swift in Sources */,
 				A8A28FB8991483DD9E255989 /* SolarSystemStage.swift in Sources */,
 				CBBC75103EDDC42F8D8E2EAF /* Stage.swift in Sources */,
 				353B142AA7C46DB0D2AC430D /* StageChrome.swift in Sources */,
@@ -470,8 +470,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.scienceforkids.solarexplorer;
-				PRODUCT_MODULE_NAME = SolarExplorer;
-				PRODUCT_NAME = "Solar Explorer";
+				PRODUCT_MODULE_NAME = scienceForKids;
+				PRODUCT_NAME = scienceForKids;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -501,8 +501,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.scienceforkids.solarexplorer;
-				PRODUCT_MODULE_NAME = SolarExplorer;
-				PRODUCT_NAME = "Solar Explorer";
+				PRODUCT_MODULE_NAME = scienceForKids;
+				PRODUCT_NAME = scienceForKids;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -576,7 +576,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		3FD778BAB303F694F71E4A70 /* Build configuration list for PBXProject "SolarExplorer" */ = {
+		3FD778BAB303F694F71E4A70 /* Build configuration list for PBXProject "scienceForKids" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				F698CC9FF6BBAEDECF6D8E4F /* Debug */,
@@ -585,7 +585,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		C66FDFA25CF792801997EDED /* Build configuration list for PBXNativeTarget "SolarExplorer" */ = {
+		C66FDFA25CF792801997EDED /* Build configuration list for PBXNativeTarget "scienceForKids" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				8C58EA079CDEAEE6350B3B13 /* Debug */,

@@ -1,4 +1,4 @@
-// Generated from SolarExplorer/Lessons/Lesson.swift — lesson text shared with the iPhone app.
+// Generated from scienceForKids/Lessons/Lesson.swift — lesson text shared with the iPhone app.
 export const LESSONS = [
   {
     id: "orbit", topic: "solarSystem",

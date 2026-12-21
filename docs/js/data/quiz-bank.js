@@ -1,4 +1,4 @@
-// Generated from SolarExplorer/Model/Quiz.swift — question bank shared with the iPhone app.
+// Generated from scienceForKids/Model/Quiz.swift — question bank shared with the iPhone app.
 // lesson: the lesson that teaches the answer; null = a general solar system question.
 export const QUIZ_BANK = [
   { lesson: "orbit", prompt: "How long does Earth take to travel once around the Sun?",

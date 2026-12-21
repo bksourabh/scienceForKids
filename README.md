@@ -37,11 +37,11 @@ The website has the same lessons, scenes and quizzes in 3D; AR is in the app onl
 Requirements: Xcode 26 or later (with the Metal Toolchain component), [XcodeGen](https://github.com/yonaskolb/XcodeGen), iOS 18+.
 
 ```sh
-xcodegen generate          # creates SolarExplorer.xcodeproj from project.yml
-open SolarExplorer.xcodeproj
+xcodegen generate          # creates scienceForKids.xcodeproj from project.yml
+open scienceForKids.xcodeproj
 ```
 
-- **AR needs a real device.** Select the SolarExplorer target → Signing & Capabilities → choose your Team,
+- **AR needs a real device.** Select the scienceForKids target → Signing & Capabilities → choose your Team,
   then run on an iPhone. The Simulator shows the 3D mode and lessons only.
 - `./run.sh <name> [-startRoute topic|universe|quantum|explorer|ar|quiz|universequiz|quantumquiz|<lesson id>] [-startStep n] [-startBody saturn]`
   builds, launches in the booted Simulator and saves a screenshot to `build/shots/`. Add `-narration NO` to start with the voice off.
@@ -50,10 +50,10 @@ open SolarExplorer.xcodeproj
 
 | Folder | What lives there |
 | --- | --- |
-| `SolarExplorer/Scene` | RealityKit scenes. `Stage` is a scene that works in both AR and 3D; `StageController` owns the `ARView`, the orbit camera, AR surface finding/placement and gestures. `Shaders.metal` lights every body from the Sun's direction (day/night line, city lights, clouds, atmosphere glow, animated Sun and corona, Saturn's rings). |
-| `SolarExplorer/Lessons` | Step text for every lesson in `Lesson.swift`, shared layout in `LessonScaffold.swift`, and the lesson views. |
-| `SolarExplorer/UI` | Landing page of science topics (`HomeView.swift`), the page for one topic (`TopicView.swift`), quiz, explorer, the narrator (`Narrator.swift`), theme and shared controls. |
-| `SolarExplorer/Model` | Planet facts, the quiz question bank (`Quiz.swift`) and the Sun-angle maths (`Astronomy.swift`) used for sunrise/sunset times. |
+| `scienceForKids/Scene` | RealityKit scenes. `Stage` is a scene that works in both AR and 3D; `StageController` owns the `ARView`, the orbit camera, AR surface finding/placement and gestures. `Shaders.metal` lights every body from the Sun's direction (day/night line, city lights, clouds, atmosphere glow, animated Sun and corona, Saturn's rings). |
+| `scienceForKids/Lessons` | Step text for every lesson in `Lesson.swift`, shared layout in `LessonScaffold.swift`, and the lesson views. |
+| `scienceForKids/UI` | Landing page of science topics (`HomeView.swift`), the page for one topic (`TopicView.swift`), quiz, explorer, the narrator (`Narrator.swift`), theme and shared controls. |
+| `scienceForKids/Model` | Planet facts, the quiz question bank (`Quiz.swift`) and the Sun-angle maths (`Astronomy.swift`) used for sunrise/sunset times. |
 
 To add a science topic: add a case to `ScienceTopic` (`Model/ScienceTopic.swift`).
 To add a lesson: add a case to `Lesson` with its topic, build a `Stage` subclass for its scene, add a view that wraps `LessonScaffold`, and route to it in `HomeView.destination(for:)`. Add its questions to `Quiz.swift`.
@@ -79,7 +79,7 @@ cd docs && python3 -m http.server 8000     # then open http://localhost:8000
 
 | Folder | What lives there |
 | --- | --- |
-| `docs/js/scene` | The three.js port of `SolarExplorer/Scene`: `stage.js` (`Stage`, `BodyNode`, labels), `view.js` (renderer and the orbit camera), `assets.js` (GLSL versions of the Metal shaders, shared meshes) and one file per scene. |
+| `docs/js/scene` | The three.js port of `scienceForKids/Scene`: `stage.js` (`Stage`, `BodyNode`, labels), `view.js` (renderer and the orbit camera), `assets.js` (GLSL versions of the Metal shaders, shared meshes) and one file per scene. |
 | `docs/js/lessons` | One module per lesson: builds its stage, its controls, and what each step shows. `index.js` lists them. |
 | `docs/js/ui` | Pages (landing, topic, lesson frame, explorer, quiz), the narrator (`narrator.js`) and the controls lessons use (`widgets.js`). |
 | `docs/narration` | The narrator's recorded clips (see [Narration](#narration)). |

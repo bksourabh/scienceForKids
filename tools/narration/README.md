@@ -24,7 +24,7 @@ tools/narration/.venv/bin/python tools/narration/generate.py --words  # how will
 ```
 
 - `collect.mjs` lists every text that is read aloud and the name of its clip.
-  The name is a checksum of the text; `docs/js/ui/narrator.js` and `SolarExplorer/UI/Narrator.swift` compute the same one.
+  The name is a checksum of the text; `docs/js/ui/narrator.js` and `scienceForKids/UI/Narrator.swift` compute the same one.
 - `generate.py` holds the settings at the top: the voice (`am_michael`), speed, pauses, how symbols are read
   (`REPLACE`, e.g. `km/h` → "kilometers per hour") and the pronunciation of names the voice gets wrong (`SAY`).
   Changing a setting records every clip again; `settings.json` remembers what the current clips were made with.

@@ -63,7 +63,7 @@ for (const phrase of PHRASES) add(phrase, 'quiz phrase');
 
 if (process.argv.includes('--check')) {
   // Every line must also be in the Swift sources, word for word, or the app would look for another clip.
-  const swift = ['SolarExplorer/Lessons', 'SolarExplorer/Model', 'SolarExplorer/UI']
+  const swift = ['scienceForKids/Lessons', 'scienceForKids/Model', 'scienceForKids/UI']
     .flatMap(folder => readdirSync(join(root, folder)).filter(file => file.endsWith('.swift')).map(file => join(root, folder, file)))
     .map(file => readFileSync(file, 'utf8')).join('\n');
   let missing = 0;

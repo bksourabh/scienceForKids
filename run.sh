@@ -8,11 +8,11 @@ SIM=${SIM:-booted}
 OUT=${OUT:-build/shots}
 mkdir -p "$OUT"
 if [[ -z "$SKIP_BUILD" ]]; then
-  xcodebuild -project SolarExplorer.xcodeproj -scheme SolarExplorer -destination 'generic/platform=iOS Simulator' -derivedDataPath build build 2>&1 | grep -E "error|BUILD" | sort -u
+  xcodebuild -project scienceForKids.xcodeproj -scheme scienceForKids -destination 'generic/platform=iOS Simulator' -derivedDataPath build build 2>&1 | grep -E "error|BUILD" | sort -u
 fi
 name=$1; shift
 xcrun simctl terminate $SIM com.scienceforkids.solarexplorer 2>/dev/null || true
-xcrun simctl install $SIM "build/Build/Products/Debug-iphonesimulator/Solar Explorer.app"
+xcrun simctl install $SIM "build/Build/Products/Debug-iphonesimulator/scienceForKids.app"
 xcrun simctl launch $SIM com.scienceforkids.solarexplorer "$@" >/dev/null
 sleep ${WAIT:-5}
 xcrun simctl io $SIM screenshot "$OUT/$name.png" >/dev/null 2>&1

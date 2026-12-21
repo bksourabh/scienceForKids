@@ -1,4 +1,4 @@
-// Generated from SolarExplorer/Model/CelestialBody.swift.
+// Generated from scienceForKids/Model/CelestialBody.swift.
 // radius / orbitRadius are display sizes in metres at stage scale 1 (stylised, not to scale).
 const list = [
   {

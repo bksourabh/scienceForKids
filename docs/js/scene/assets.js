@@ -1,5 +1,5 @@
 // Textures, shader materials and procedural meshes shared by every stage.
-// A port of SolarExplorer/Scene/SceneAssets.swift and Shaders.metal.
+// A port of scienceForKids/Scene/SceneAssets.swift and Shaders.metal.
 //
 // Everything is unlit and works out sunlight itself, so the day/night line is crisp.
 // Shader maths is done in linear light, as in the Metal shaders, and converted for the screen at the end.
