@@ -136,6 +136,21 @@ final class SolarSystemStage: Stage {
 
     override func frame(camera: Transform, labelReference: Float, labelScale: Float) {
         super.frame(camera: camera, labelReference: labelReference, labelScale: labelScale)
+        // A close-up can put the camera inside the asteroid belt or right beside another planet, which would then
+        // loom in front of the one being visited. Whatever gets in the way like that steps aside.
+        let eye = root.convert(position: camera.translation, from: nil)
+        let visited = planets.first { $0.node.body.id == selectedID }?.node
+        let reach = visited.map { simd_distance(eye, $0.root.position) }
+        for (node, _) in planets {
+            var looms = false
+            if let visited, let reach, node !== visited {
+                let distance = simd_distance(eye, node.root.position)
+                looms = distance < reach && node.radius / distance > 0.25 * visited.radius / reach
+            }
+            node.root.isEnabled = !looms
+        }
+        let toRing = simd_length(SIMD2(simd_length(SIMD2(eye.x, eye.z)) - AsteroidBelt.middle, eye.y))
+        belt.root.isEnabled = selectedID == nil || selectedID == "asteroidBelt" || toRing > max(reach ?? 0, 0.12)
         // Spacecraft and asteroids are lit from the Sun's position, which only moves in AR.
         guard let position = sun?.root.position(relativeTo: nil) else { return }
         if let litSunPosition, simd_distance_squared(position, litSunPosition) < 1e-8 { return }

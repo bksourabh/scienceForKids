@@ -22,7 +22,8 @@ export function homeScreen(root) {
             h('span', { class: 'tag' }, icon(item.icon, { size: 13 }), h('span', { text: item.text })))))))),
     h('p', { class: 'coming-soon' }, icon('hourglass', { size: 14 }), h('span', { text: 'More topics are on the way' })),
     h('footer', { class: 'credits' },
-      h('p', { text: 'Planet imagery: Solar System Scope (CC BY 4.0). Built with three.js; icons by Lucide; Nunito typeface.' })));
+      h('p', { text: 'Planet imagery: Solar System Scope (CC BY 4.0). Built with three.js; icons by Lucide; Nunito typeface.' }),
+      h('p', {}, h('a', { href: 'privacy.html', text: 'Privacy' }))));
   root.append(el);
   return () => el.remove();
 }

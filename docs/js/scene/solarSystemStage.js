@@ -7,6 +7,10 @@ import { v3, lerp, Y_AXIS } from './util.js';
 import { PLANETS, MOON, SUN, BODIES } from '../data/bodies.js';
 import { AsteroidBelt, spaceStation, webbTelescope, voyagerProbe } from './spaceObjects.js';
 
+/** Distance from the Sun to the middle of the asteroid belt. */
+const BELT_MIDDLE = 0.37;
+const _eye = new THREE.Vector3();
+
 /** Close to Earth these names would sit on top of each other, so they wait until you visit. */
 const NEAR_EARTH = ['earth', 'iss', 'webb'];
 /** Visiting a spacecraft slows the planets down. For the station it is enough that one Earth day lasts 16 laps. */
@@ -140,6 +144,22 @@ export class SolarSystemStage extends Stage {
 
   _applyOrbitVisibility() {
     this._orbitLines.forEach(line => { line.visible = this._showOrbits && !this._closeUp; });
+  }
+
+  frame(camera) {
+    super.frame(camera);
+    // A close-up can put the camera inside the asteroid belt or right beside another planet, which would then
+    // loom in front of the one being visited. Whatever gets in the way like that steps aside.
+    const eye = this.root.worldToLocal(camera.getWorldPosition(_eye));
+    const visited = this._planets.find(p => p.node.body.id === this._selectedID)?.node;
+    const reach = visited ? eye.distanceTo(visited.root.position) : 0;
+    for (const { node } of this._planets) {
+      const distance = eye.distanceTo(node.root.position);
+      node.root.visible = !(visited && node !== visited && distance < reach
+        && node.radius / distance > 0.25 * visited.radius / reach);
+    }
+    const toRing = Math.hypot(Math.hypot(eye.x, eye.z) - BELT_MIDDLE, eye.y);
+    this.belt.root.visible = this._selectedID == null || this._selectedID === 'asteroidBelt' || toRing > Math.max(reach, 0.12);
   }
 
   update(dt) {

@@ -88,6 +88,12 @@ cd docs && python3 -m http.server 8000     # then open http://localhost:8000
 Addresses are hash routes, e.g. `#/lesson/blackHole?step=2`, `#/explore?body=saturn`, `#/quiz/universe`.
 To add a lesson on the web: add it to `data/lessons.js`, write `lessons/<id>.js` (see `lessons/orbit.js`) and register it in `lessons/index.js`.
 
+## Releasing
+
+`release/app-store.md` has the App Store listing text, the upload steps and the few things to settle before the
+first upload. The privacy policy the listing links to is `docs/privacy.html`. The app carries a privacy manifest
+(`scienceForKids/Resources/PrivacyInfo.xcprivacy`): it collects nothing and only reads its own saved settings.
+
 ## Notes
 
 - Planet sizes and distances are stylised so everything is visible together; orbital periods keep their real ratios.

@@ -295,6 +295,8 @@ final class SpaceObject {
 
 @MainActor
 final class AsteroidBelt {
+    /// Distance from the Sun to the middle of the belt.
+    nonisolated static let middle: Float = 0.37
     let root = Entity()
     let vesta: SpaceObject
     private var lanes: [(group: Entity, years: Double)] = []

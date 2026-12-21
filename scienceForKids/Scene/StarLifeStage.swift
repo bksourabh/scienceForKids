@@ -73,7 +73,7 @@ final class StarLifeStage: Stage {
         return Phase(rawValue: ends.firstIndex { time < $0 } ?? ends.count) ?? .remnant
     }
 
-    private struct Cloud {
+    @MainActor private struct Cloud {
         let node = Entity()
         var blobs: [(sprite: ModelEntity, home: SIMD3<Float>, size: Float)] = []
     }

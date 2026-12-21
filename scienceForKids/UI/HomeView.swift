@@ -60,6 +60,12 @@ struct HomeView: View {
                             .foregroundStyle(.white.opacity(0.45))
                             .frame(maxWidth: .infinity)
                             .padding(.top, 2)
+
+                        Text("Planet and star imagery: Solar System Scope (CC BY 4.0).")
+                            .font(.rounded(11, .medium))
+                            .foregroundStyle(.white.opacity(0.35))
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 28)

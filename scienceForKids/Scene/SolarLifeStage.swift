@@ -84,7 +84,7 @@ final class SolarLifeStage: Stage {
         return Phase(rawValue: ends.firstIndex { time < $0 } ?? ends.count) ?? .dwarf
     }
 
-    private struct Cloud {
+    @MainActor private struct Cloud {
         let node = Entity()
         var blobs: [(sprite: ModelEntity, home: SIMD3<Float>, size: Float)] = []
     }

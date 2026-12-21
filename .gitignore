@@ -5,3 +5,4 @@ xcuserdata/
 *.xcuserstate
 tools/narration/.venv/
 __pycache__/
+release/screenshots/
