@@ -7,6 +7,9 @@ struct HomeView: View {
     /// Lets UI tests and screenshots open a screen directly:
     /// `-startRoute topic|universe|quantum|explorer|ar|quiz|universequiz|quantumquiz|<lesson>` where `<lesson>` is a `Lesson`
     /// raw value such as `orbit` or `blackHole` (optionally `-startStep 2`, `-startBody saturn`).
+    /// `-startRoute spiritual` opens the Spiritual Science page and `-startRoute meditation` the meditation itself:
+    /// with `-startStep 9` it offers to begin from the ninth chapter, with `-startTime 312` it opens paused at that second
+    /// (add `-startPlaying YES` to set it running).
     private static func launchPath() -> [Route] {
         let solar = Route.topic(ScienceTopic.solarSystem.id)
         let universe = Route.topic(ScienceTopic.universe.id)
@@ -20,6 +23,11 @@ struct HomeView: View {
         case "universequiz": return [universe, .quiz(.universe)]
         case "quantum": return [quantum]
         case "quantumquiz": return [quantum, .quiz(.quantum)]
+        case "spiritual": return [.topic(ScienceTopic.spiritual.id)]
+        case "meditation":
+            let step = UserDefaults.standard.integer(forKey: "startStep")
+            let chapter = Meditation.chapters.indices.contains(step - 1) ? Meditation.chapters[step - 1].id : nil
+            return [.topic(ScienceTopic.spiritual.id), .meditation(from: chapter)]
         case let name?: return Lesson(rawValue: name).map { [.topic($0.topic.id), .lesson($0)] } ?? []
         case nil: return []
         }
@@ -109,6 +117,9 @@ struct HomeView: View {
         case .lesson(.accelerator): AcceleratorLessonView()
         case .lesson(.quantumUniverse): QuantumUniverseLessonView()
         case .quiz(let topic): QuizView(topic: topic)
+        case .meditation(let from):
+            MeditationView(from: from, at: UserDefaults.standard.string(forKey: "startTime").flatMap(Double.init),
+                           play: UserDefaults.standard.bool(forKey: "startPlaying"))
         }
     }
 }

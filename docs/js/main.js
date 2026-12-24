@@ -5,6 +5,7 @@
 //   #/explore[?body=saturn]  3D solar system explorer
 //   #/lesson/<lesson id>[?step=2]
 //   #/quiz/<topic id>
+//   #/meditation[?from=<chapter id>]  the guided meditation
 import { homeScreen, topicScreen } from './ui/pages.js';
 import { twinkleLayer } from './ui/art.js';
 import { topicById } from './data/topics.js';
@@ -77,7 +78,14 @@ async function render() {
     const { lessonScreen } = await import('./ui/lesson.js');
     if (currentPath !== path) return;
     disposeCurrent = lessonScreen(app, { ...context, step: Number(latest().get('step')) || 0 });
-  } else if (section === 'quiz' && topicById(id)) {
+  } else if (section === 'meditation') {
+    title = 'Guided Meditation · Science for Kids';
+    immersive = true;
+    const { meditationScreen } = await import('./ui/meditation.js');
+    if (currentPath !== path) return;
+    const query = latest();
+    disposeCurrent = meditationScreen(app, { ...context, from: query.get('from'), at: query.has('t') ? Number(query.get('t')) : null });
+  } else if (section === 'quiz' && topicById(id)?.quizTitle) {
     title = `${topicById(id).quizTitle} · Science for Kids`;
     const { quizScreen } = await import('./ui/quiz.js');
     if (currentPath !== path) return;

@@ -28,6 +28,10 @@ final class StageController: NSObject, ObservableObject {
     let stage: Stage
     /// Shifts the subject up the screen to leave room for bottom panels (3D mode).
     var verticalBias: Float = 0.12
+    /// Called every frame in 3D, after the stage has moved and before the camera does.
+    var onTick: ((Float) -> Void)?
+    /// False for a scene that directs its own camera: dragging, pinching and tapping do nothing.
+    var gesturesEnabled = true
 
     private weak var view: ARView?
     private var updateSubscription: (any Cancellable)?
@@ -237,6 +241,12 @@ final class StageController: NSObject, ObservableObject {
         if let distance { targetPose.distance = distance }
     }
 
+    /// Jump straight to the pose asked for, instead of gliding there: for a cut from one scene to another.
+    func snapPose() {
+        pose = targetPose
+        focusOffset = .zero
+    }
+
     func resetCamera() {
         select(nil)
         setPose(yaw: stage.defaultPose.yaw, pitch: stage.defaultPose.pitch, distance: stage.defaultPose.distance)
@@ -312,6 +322,7 @@ final class StageController: NSObject, ObservableObject {
 
         switch mode {
         case .virtual:
+            onTick?(dt)
             updateVirtualCamera(dt: dt)
             stage.frame(camera: camera.transform, labelReference: stage.defaultPose.distance,
                         labelScale: stage.defaultPose.distance / Stage.labelDistance)
@@ -382,6 +393,7 @@ final class StageController: NSObject, ObservableObject {
     }
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
+        guard gesturesEnabled else { return }
         let delta = gesture.translation(in: gesture.view)
         gesture.setTranslation(.zero, in: gesture.view)
         switch mode {
@@ -395,6 +407,7 @@ final class StageController: NSObject, ObservableObject {
     }
 
     @objc private func handlePinch(_ gesture: UIPinchGestureRecognizer) {
+        guard gesturesEnabled else { return }
         switch mode {
         case .virtual:
             if gesture.state == .began { pinchStart = targetPose.distance }
@@ -408,11 +421,11 @@ final class StageController: NSObject, ObservableObject {
     }
 
     @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
-        if mode == .virtual { resetCamera() }
+        if mode == .virtual && gesturesEnabled { resetCamera() }
     }
 
     @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
-        guard let view else { return }
+        guard let view, gesturesEnabled else { return }
         if mode == .ar && arPhase != .placed {
             placeInAR()
             return

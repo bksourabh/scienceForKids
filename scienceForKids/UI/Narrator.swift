@@ -27,6 +27,8 @@ final class Narrator: NSObject, ObservableObject {
     private var player: AVAudioPlayer?
     private var waiting: Task<Void, Never>?
     private var sessionReady = false
+    /// True while `pause` is holding the voice part-way through a clip.
+    private var held = false
 
     private override init() {
         isEnabled = UserDefaults.standard.object(forKey: Self.storageKey) == nil || UserDefaults.standard.bool(forKey: Self.storageKey)
@@ -68,7 +70,22 @@ final class Narrator: NSObject, ObservableObject {
         say([text])
     }
 
+    /// Hold the voice where it is; `resume` carries on from there.
+    func pause() {
+        guard let player, player.isPlaying else { return }
+        player.pause()
+        held = true
+        isSpeaking = false
+    }
+
+    func resume() {
+        guard held, let player else { return }
+        held = false
+        isSpeaking = player.play()
+    }
+
     func stop() {
+        held = false
         waiting?.cancel()
         waiting = nil
         player?.delegate = nil

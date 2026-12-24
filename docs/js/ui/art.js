@@ -187,8 +187,99 @@ function atomArt() {
   });
 }
 
+let journeySouls = null;
+
+/** Someone sitting in meditation, and the path of light from their forehead up to the Supreme Soul. */
+function meditationArt() {
+  if (!journeySouls) {
+    const generator = new SeededGenerator(108);
+    journeySouls = Array.from({ length: 46 }, () => ({
+      angle: generator.next() * 2 * Math.PI, reach: 0.25 + 0.75 * Math.sqrt(generator.next()),
+      size: 0.6 + generator.next() * 1.1, phase: generator.next() * 6.28,
+    }));
+  }
+  return animatedCanvas('topic-art', (context, width, height, t) => {
+    const unit = Math.min(height / 190, width / 300);
+    const cx = width / 2, ground = height * 0.94;
+    // The golden red light of the home of souls, top right, with the Supreme Soul at its heart.
+    const hx = cx + Math.min(width * 0.3, 190 * unit), hy = height * 0.2, glow = 150 * unit;
+    // Squashed to stay inside the picture, so its edge never shows as a straight line.
+    context.save();
+    context.translate(hx, hy);
+    context.scale(1, Math.min(1, hy / glow));
+    disc(context, 0, 0, glow, radial(context, 0, 0, 0, glow, [[0, 'rgba(255, 196, 92, 0.6)'], [0.35, 'rgba(255, 110, 46, 0.3)'], [1, 'rgba(210, 40, 20, 0)']]));
+    context.restore();
+    context.fillStyle = '#ffe9c0';
+    for (const soul of journeySouls) {
+      context.globalAlpha = 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(t * 0.9 + soul.phase));
+      context.beginPath();
+      context.arc(hx + Math.cos(soul.angle) * soul.reach * 86 * unit, hy + Math.sin(soul.angle) * soul.reach * 52 * unit + 16 * unit, soul.size * unit, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+    const star = (x, y, size, colour) => {
+      disc(context, x, y, size * 5, radial(context, x, y, 0, size * 5, [[0, rgba(colour, 0.7)], [0.4, rgba(colour, 0.2)], [1, rgba(colour, 0)]]));
+      context.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      context.lineWidth = Math.max(1, size * 0.28);
+      context.lineCap = 'round';
+      for (let i = 0; i < 4; i++) {
+        const angle = i * Math.PI / 4, reach = size * (i % 2 ? 2 : 3.6);
+        context.beginPath();
+        context.moveTo(x - Math.cos(angle) * reach, y - Math.sin(angle) * reach);
+        context.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);
+        context.stroke();
+      }
+      disc(context, x, y, size, '#ffffff');
+    };
+    star(hx, hy, 5.2 * unit * (1 + 0.06 * Math.sin(t * 1.3)), '#ffe2a8');
+
+    // The meditator: head, body and crossed legs, in white.
+    const scale = 0.92 * unit, fx = cx - Math.min(width * 0.16, 96 * unit);
+    const aura = 92 * scale;
+    disc(context, fx, ground - 58 * scale, aura, radial(context, fx, ground - 58 * scale, 0, aura, [[0, 'rgba(255, 240, 205, 0.3)'], [1, 'rgba(255, 240, 205, 0)']]));
+    const oval = (x, y, rx, ry, colour) => {
+      context.fillStyle = colour;
+      context.beginPath();
+      context.ellipse(fx + x * scale, ground - y * scale, rx * scale, ry * scale, 0, 0, Math.PI * 2);
+      context.fill();
+    };
+    oval(0, 6, 62, 9, 'rgba(90, 84, 190, 0.9)');                 // cushion
+    oval(0, 19, 54, 15, '#d9dbe6');                               // crossed legs
+    oval(-31, 17, 23, 12, '#eceef5');
+    oval(31, 17, 23, 12, '#eceef5');
+    oval(0, 58, 27, 37, '#f4f5fa');                               // body
+    oval(0, 86, 35, 12, '#f4f5fa');                               // shoulders
+    oval(-33, 60, 9, 27, '#e6e8f1');                              // arms
+    oval(33, 60, 9, 27, '#e6e8f1');
+    oval(0, 30, 13, 7, '#c99272');                                // hands
+    oval(0, 100, 7, 8, '#c99272');                                // neck
+    oval(0, 116, 17, 19, '#d39c7a');                              // head
+    context.fillStyle = '#231a17';                                 // hair
+    context.beginPath();
+    context.ellipse(fx, ground - 121 * scale, 18 * scale, 17 * scale, 0, Math.PI, 2 * Math.PI);
+    context.fill();
+
+    // The soul's way up, and a spark of light travelling along it.
+    const from = [fx, ground - 119 * scale], bend = [fx + 30 * unit, hy - 30 * unit];
+    const along = u => [
+      (1 - u) * (1 - u) * from[0] + 2 * u * (1 - u) * bend[0] + u * u * hx,
+      (1 - u) * (1 - u) * from[1] + 2 * u * (1 - u) * bend[1] + u * u * hy,
+    ];
+    for (let i = 1; i < 26; i++) {
+      const [x, y] = along(i / 26);
+      context.globalAlpha = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(i * 0.9 - t * 2));
+      disc(context, x, y, 1.15 * unit, '#fff6dc');
+    }
+    context.globalAlpha = 1;
+    const u = (t / 7) % 1, [sx, sy] = along(u * u * (3 - 2 * u));
+    star(sx, sy, 1.9 * unit, '#ffffff');
+    star(from[0], from[1], 1.7 * unit, '#ffffff');
+  });
+}
+
 /** The picture that stands for a topic. */
 export function topicArt(topic) {
+  if (topic.meditation) return meditationArt();
   return topic.id === 'universe' ? galaxyArt() : topic.id === 'quantum' ? atomArt() : orreryArt();
 }
 

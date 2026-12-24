@@ -12,10 +12,11 @@ const HINT_KEY = 'sfk.dragHintShown';
  *   title, subtitle – top bar text
  *   onBack    – back button handler
  *   trailing  – optional elements for the right of the top bar
+ *   hint      – false for a scene that cannot be turned, so no hint about dragging is shown
  * @returns {{ el, view, overlay, setPanels(elements), dispose() }} `overlay` is where panels go;
  *   pass the panels that cover the scene to `setPanels` so the camera can avoid them.
  */
-export function stageScreen(root, { stage, title, subtitle = null, onBack, trailing = [] }) {
+export function stageScreen(root, { stage, title, subtitle = null, onBack, trailing = [], hint: wantsHint = true }) {
   const host = h('div', { class: 'stage-host' });
   const topbar = h('header', { class: 'stage-topbar' },
     h('button', { class: 'circle-button', type: 'button', 'aria-label': 'Back', onclick: onBack }, icon('chevron-left', { size: 20 })),
@@ -58,7 +59,7 @@ export function stageScreen(root, { stage, title, subtitle = null, onBack, trail
 
   // First-visit hint: how to move the camera.
   let hint = null, hintTimer = 0;
-  if (!sessionStorage.getItem(HINT_KEY)) {
+  if (wantsHint && !sessionStorage.getItem(HINT_KEY)) {
     sessionStorage.setItem(HINT_KEY, '1');
     const coarse = window.matchMedia('(pointer: coarse)').matches;
     hint = h('div', { class: 'stage-hint' }, icon('hand', { size: 16 }),

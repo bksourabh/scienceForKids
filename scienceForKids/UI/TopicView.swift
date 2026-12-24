@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Page for one science topic: its lessons and quiz, plus AR and the 3D explorer where it has them.
+/// Page for one science topic: its lessons and quiz, plus AR and the 3D explorer where it has them,
+/// or the guided meditation and its chapters.
 struct TopicView: View {
     let topic: ScienceTopic
     @Binding var path: [Route]
@@ -31,8 +32,12 @@ struct TopicView: View {
                             }
                         }
                     }
-                    lessons
-                    quiz
+                    if topic.isMeditation {
+                        meditation
+                        journey
+                    }
+                    if !topic.lessons.isEmpty { lessons }
+                    if topic.hasQuiz { quiz }
                     Text(topic.footnote)
                         .font(.rounded(12))
                         .foregroundStyle(.white.opacity(0.45))
@@ -88,6 +93,61 @@ struct TopicView: View {
 }
 
 extension TopicView {
+    /// The big card that starts the guided meditation.
+    private var meditation: some View {
+        Button {
+            path.append(.meditation(from: nil))
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(.black.opacity(0.8))
+                    .frame(width: 62, height: 62)
+                    .background(Circle().fill(.white.opacity(0.35)))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(Meditation.title)
+                        .font(.rounded(21, .heavy))
+                        .foregroundStyle(.black.opacity(0.88))
+                    Text("\(Meditation.minutes) · \(Meditation.summary)")
+                        .font(.rounded(13.5, .semibold))
+                        .foregroundStyle(.black.opacity(0.62))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "play.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.black.opacity(0.7))
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(red: 1, green: 0.89, blue: 0.64), Theme.gold, Theme.ember],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .shadow(color: Theme.ember.opacity(0.4), radius: 18, y: 8)
+            }
+        }
+        .buttonStyle(PressableStyle())
+    }
+
+    /// The chapters of the meditation; each one starts the film from there.
+    private var journey: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("The journey")
+                .font(.rounded(24, .bold))
+                .foregroundStyle(.white)
+            ForEach(Meditation.chapters) { chapter in
+                Button {
+                    path.append(.meditation(from: chapter.id))
+                } label: {
+                    ChapterRow(chapter: chapter)
+                }
+                .buttonStyle(PressableStyle())
+            }
+        }
+    }
+
     private var quiz: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Test yourself")
@@ -182,6 +242,50 @@ private struct ModeCard: View {
             }
         }
         .buttonStyle(PressableStyle())
+    }
+}
+
+private struct ChapterRow: View {
+    let chapter: Meditation.Chapter
+
+    /// The room, space, the white light and the golden red light each have their own colours.
+    private var colors: [Color] {
+        switch chapter.id {
+        case "leave", "earth", "planets", "stars", "return": [Theme.violet, Color(red: 0.29, green: 0.25, blue: 0.69)]
+        case "angels": [Color(red: 0.96, green: 0.97, blue: 1), Color(red: 0.68, green: 0.74, blue: 0.96)]
+        case "home", "supreme": [Theme.gold, Color(red: 0.89, green: 0.28, blue: 0.16)]
+        default: [Theme.sky, Color(red: 0.25, green: 0.4, blue: 0.95)]
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                Text("\(chapter.index + 1)")
+                    .font(.rounded(24, .heavy))
+                    .foregroundStyle(chapter.id == "angels" ? Color(red: 0.16, green: 0.19, blue: 0.41) : .white)
+            }
+            .frame(width: 62, height: 62)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(chapter.title)
+                    .font(.rounded(18, .bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.leading)
+                Text(chapter.summary)
+                    .font(.rounded(13, .medium))
+                    .foregroundStyle(Theme.secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(.white.opacity(0.4))
+        }
+        .glassPanel(cornerRadius: 24, padding: 14)
     }
 }
 
@@ -367,6 +471,7 @@ struct TopicArt: View {
         case .solarSystem: OrreryArt()
         case .universe: GalaxyArt()
         case .quantum: AtomArt()
+        case .spiritual: MeditationArt()
         }
     }
 }

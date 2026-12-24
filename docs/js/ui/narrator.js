@@ -33,6 +33,8 @@ let current = null;
 /** What the browser would not let us start before the first tap or key press. */
 let waiting = null;
 let pauseTimer = 0;
+/** The request whose voice `pause` is holding. */
+let held = null;
 const listeners = new Set();
 
 // A single player: phones only let a page start sound by itself on a player that a tap has started once.
@@ -150,11 +152,25 @@ export const narrator = {
   stop() {
     clearTimeout(pauseTimer);
     waiting = null;
+    held = null;
     const request = current;
     current = null;
     if (!player.paused) player.pause();
     setSpeaking(false);
     request?.onPart?.(-1);
+  },
+
+  /** Hold the voice where it is (`resume` carries on from there). */
+  pause() {
+    if (!current || player.paused) return;
+    held = current;
+    player.pause();
+  },
+
+  resume() {
+    if (!held || held !== current) return;
+    held = null;
+    player.play().catch(() => {});
   },
 
   setEnabled(value) {

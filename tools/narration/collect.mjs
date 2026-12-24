@@ -28,6 +28,7 @@ export function clipName(text) {
 const { LESSONS } = await load('docs/js/data/lessons.js');
 const { ALL_BODIES, BODIES } = await load('docs/js/data/bodies.js');
 const { QUIZ_BANK } = await load('docs/js/data/quiz-bank.js');
+const { CHAPTERS, TOTAL } = await load('docs/js/data/meditation.js');
 
 /** Said after an answer and at the end of a round; the same words are in quiz.js and QuizView.swift. */
 export const PHRASES = [
@@ -40,11 +41,11 @@ export const PHRASES = [
 
 // Lines of one text are spoken with a pause between them.
 const clips = new Map();
-const add = (text, where) => {
+const add = (text, where, extra = {}) => {
   const name = clipName(text);
   const known = clips.get(name);
   if (known && known.text !== text) throw new Error(`Two texts share the clip name ${name}: "${known.text}" and "${text}"`);
-  if (!known) clips.set(name, { name, text, where });
+  if (!known) clips.set(name, { name, text, where, ...extra });
 };
 
 for (const lesson of LESSONS) {
@@ -60,6 +61,14 @@ QUIZ_BANK.forEach((entry, index) => {
   add(entry.why, `${where} explanation`);
 });
 for (const phrase of PHRASES) add(phrase, 'quiz phrase');
+
+// The guided meditation is spoken slowly and calmly (`style`), one line at a set second of the film.
+// `room` is the time a line has before the next one starts; generate.py --timing checks each clip fits.
+const spoken = CHAPTERS.flatMap(chapter => chapter.lines.map((line, index) => ({ chapter, index, text: line.text, at: chapter.start + line.at })));
+spoken.forEach((line, index) => {
+  const next = index + 1 < spoken.length ? spoken[index + 1].at : TOTAL;
+  add(line.text, `meditation ${line.chapter.id} line ${line.index + 1}`, { style: 'calm', at: line.at, room: next - line.at });
+});
 
 if (process.argv.includes('--check')) {
   // Every line must also be in the Swift sources, word for word, or the app would look for another clip.

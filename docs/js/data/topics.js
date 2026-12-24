@@ -1,7 +1,9 @@
 // The science subjects on the landing page. A port of ScienceTopic.swift.
 // To add a topic: add an entry here, give its lessons this `id` as their `topic` in lessons.js,
 // add questions to quiz-bank.js and a picture in ui/art.js.
+// A topic with `meditation: true` offers the guided meditation (data/meditation.js) in place of lessons and a quiz.
 import { LESSONS } from './lessons.js';
+import { MINUTES } from './meditation.js';
 
 export const TOPICS = [
   {
@@ -40,6 +42,19 @@ export const TOPICS = [
     quizColors: ['#6bccff', '#9e80ff'],
     glow: '#6bccff',
   },
+  {
+    id: 'spiritual',
+    title: 'Spiritual Science',
+    summary: 'Sit still, find the tiny light within, and fly beyond the stars to a world of peace and love.',
+    introduction: 'Science looks outwards, at the world. Meditation looks inwards, at the one who is looking. Sit still and take a journey of light, far beyond the stars and home again.',
+    footnote: 'A guided meditation inspired by Raja Yoga. The journey is a picture to hold in your mind, a way to feel calm and loved. It is not a map of outer space.',
+    hasExplorer: false,
+    meditation: true,
+    quizTitle: null,
+    bestScoreKey: null,
+    quizColors: ['#ffc254', '#ff733d'],
+    glow: '#ffb45e',
+  },
 ];
 
 export const topicById = id => TOPICS.find(topic => topic.id === id);
@@ -47,7 +62,11 @@ export const lessonsOf = topic => LESSONS.filter(lesson => lesson.topic === topi
 /** Position of a lesson within its topic, starting at 1. */
 export const lessonNumber = lesson => LESSONS.filter(l => l.topic === lesson.topic).indexOf(lesson) + 1;
 
-export const highlightsOf = topic => [
+export const highlightsOf = topic => topic.meditation ? [
+  { icon: 'sparkles', text: 'Guided meditation' },
+  { icon: 'timer', text: MINUTES },
+  { icon: 'volume-2', text: 'Voice guide' },
+] : [
   topic.hasExplorer ? { icon: 'rotate-3d', text: '3D explorer' } : { icon: 'rotate-3d', text: '3D scenes' },
   { icon: 'book-open', text: `${lessonsOf(topic).length} lessons` },
   { icon: 'badge-check', text: 'Quiz' },

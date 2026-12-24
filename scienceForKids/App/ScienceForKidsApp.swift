@@ -16,4 +16,6 @@ enum Route: Hashable {
     case explorer(StageMode)
     case lesson(Lesson)
     case quiz(ScienceTopic)
+    /// The guided meditation, from the start or from the chapter with this id.
+    case meditation(from: String?)
 }
