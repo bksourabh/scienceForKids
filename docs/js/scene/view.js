@@ -70,6 +70,8 @@ export class StageView {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.005, 150);
     this.scene.add(gfx.sky, this.camera, stage.root);
+    // A stage may need the renderer set up its own way (the meditation lights its house for real).
+    stage.attach?.(this);
 
     this.pose = { ...stage.defaultPose };
     this.targetPose = { ...stage.defaultPose };
@@ -178,6 +180,7 @@ export class StageView {
     this.scene.remove(this.gfx.sky);
     this.canvas.remove();
     this.labelLayer.remove();
+    this.stage.detach?.(this);
     this.stage.dispose();
     if (this.gfx.owner === this) this.gfx.owner = null;
   }

@@ -46,8 +46,9 @@ export function stageScreen(root, { stage, title, subtitle = null, onBack, trail
     for (const panel of panels) {
       if (!panel.isConnected || panel.hidden || panel.offsetWidth === 0) continue;
       const rect = panel.getBoundingClientRect();
-      // A panel that spans most of the width is a bottom sheet; otherwise it is docked to a side.
-      if (rect.width > width * 0.62) insets.bottom = Math.max(insets.bottom, height - rect.top);
+      // A panel that spans most of the width, or sits in the middle, is a bottom sheet; otherwise it is docked to a side.
+      const centred = Math.abs(rect.left + rect.width / 2 - width / 2) < width * 0.04;
+      if (rect.width > width * 0.62 || centred) insets.bottom = Math.max(insets.bottom, height - rect.top);
       else if (rect.left + rect.width / 2 > width / 2) insets.right = Math.max(insets.right, width - rect.left);
       else insets.left = Math.max(insets.left, rect.right);
     }

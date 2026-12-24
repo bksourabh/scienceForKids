@@ -1,5 +1,7 @@
 // The guided meditation: a soul's journey from a quiet room, out past the planets and galaxies,
-// through a world of white light to Paramdham, and home again. A port of MeditationStage.swift.
+// through a world of white light to Paramdham, and home again. It began as a port of
+// MeditationStage.swift and keeps that film's timing, paths and last two sets; the house, the meditator
+// and the skies are the web's own (meditationHome.js, meditationFigure.js, meditationSpace.js).
 //
 // The whole film is a function of one number, `time` (seconds). Six sets are built once: the house,
 // the solar system, the Milky Way, the far galaxies, the world of angels and Paramdham. Only one is
@@ -10,11 +12,13 @@ import * as THREE from 'three';
 import { Stage, BodyNode } from './stage.js';
 import * as assets from './assets.js';
 import { glowSprite } from './deepSpaceStages.js';
-import { GalaxyNode } from './galaxyNode.js';
-import { ball, box, cylinder, cone, dot, rod, placeRod, setGlow } from './quantumKit.js';
+import { setGlow } from './quantumKit.js';
 import { SeededGenerator, v3, clamp } from './util.js';
 import { PLANETS, MOON, SUN } from '../data/bodies.js';
 import { TOTAL, chapterAt, chapterById } from '../data/meditation.js';
+import { buildHome, nightEnvironment, CUSHION_TOP } from './meditationHome.js';
+import { nightSky, starGalaxy, deepField, farSky } from './meditationSpace.js';
+import { loadFigure } from './meditationFigure.js';
 
 // ---------------------------------------------------------------- Timing helpers
 
@@ -75,7 +79,7 @@ const HEAD = [0, 0.6, 0];
 
 // Room shots: [look-at x, y, z, yaw, pitch, distance].
 const ROOM_CAMERA = steps([
-  [when('sit', 0), [0, 0.45, 0, 0.5, 0.2, 4.4]],
+  [when('sit', 0), [0, 1.0, 0.6, 0.5, 0.16, 9.5]],
   [when('sit', 0.75), [0, 0.4, 0, 0.14, 0.12, 2.35]],
   [when('light', 0.1), [0, 0.42, 0, 0.1, 0.1, 2.2]],
   [when('light', 0.55), [0, 0.6, 0.02, 0.04, 0.04, 0.8]],
@@ -89,8 +93,8 @@ const ROOM_CAMERA = steps([
 const WAKE_CAMERA = steps([
   [0, [...HEAD, -0.1, -0.02, 2.1]],
   [0.3, [0, 0.5, 0, 0.1, 0.06, 1.7]],
-  [0.75, [0, 0.45, 0, 0.25, 0.12, 2.6]],
-  [1, [0, 0.45, 0, 0.4, 0.2, 4.0]],
+  [0.7, [0, 0.45, 0, 0.25, 0.12, 2.6]],
+  [1, [0, 0.9, 0.5, 0.45, 0.16, 8.5]],
 ]);
 
 // The journey is measured in `j`: 0 leaving the body, 1 the clouds, 2 the Moon's distance,
@@ -111,10 +115,14 @@ function returnJourney(tau) {
 }
 
 // Leaving the body: where the soul is in the house, and the camera's [yaw, pitch, distance].
+// The soul rises to the ceiling and passes through the roof. The camera backs out onto the veranda and
+// into the garden to see it come out above the tiles, then climbs after it over the town.
 const LEAVE_SOUL = curve([
-  [0, FOREHEAD], [0.2, [0, 0.93, 0.03]], [0.45, [0, 1.6, 0]], [0.65, [0, 3, 0]], [0.85, [0, 7, 0]], [1, [0, 14, 0]],
+  [0, FOREHEAD], [0.2, [0, 0.95, 0.03]], [0.4, [0, 1.55, 0]], [0.5, [0, 2.1, 0]], [0.58, [0, 3.6, 0]], [0.72, [0, 6, 0]], [0.86, [0, 10, 0]], [1, [0, 16, 0]],
 ]);
-const LEAVE_CAMERA = curve([[0, [-0.1, -0.02, 2.1]], [0.45, [0, -0.03, 2.4]], [0.75, [0.2, 0.8, 2.3]], [1, [0.25, 1.1, 2.0]]]);
+const LEAVE_CAMERA = curve([
+  [0, [-0.1, -0.02, 2.1]], [0.25, [0, -0.05, 2.6]], [0.48, [0.05, -0.17, 5.0]], [0.64, [0.12, 0.25, 5.2]], [0.82, [0.2, 0.8, 3.6]], [1, [0.25, 1.1, 2.4]],
+]);
 
 // The solar system. Earth is on the far side of the Sun; the soul leaves it heading up and towards us.
 const EARTH_PLACE = [0.02, 0, -0.2442];
@@ -181,39 +189,7 @@ function veilAt(j) {
 
 // ---------------------------------------------------------------- Building blocks
 
-const SKIN = [0.8, 0.58, 0.44], CLOTH = [0.8, 0.8, 0.82], HAIR = [0.1, 0.08, 0.07], DARK = [0.12, 0.08, 0.07];
 const SOUL_WHITE = [0.92, 0.96, 1], WARM_WHITE = [1, 0.96, 0.84];
-
-const shared = geometry => {
-  geometry.userData.shared = true;
-  return geometry;
-};
-const UNIT_BOX = shared(new THREE.BoxGeometry(1, 1, 1));
-
-/** A ball squashed or stretched to the given half-sizes. */
-function blob(x, y, z, colour, shine = 0.15) {
-  const mesh = ball(1, colour, shine);
-  mesh.scale.set(x, y, z);
-  return mesh;
-}
-
-/** An unlit box, for things that give off their own light. */
-function panel(x, y, z, colour) {
-  const mesh = new THREE.Mesh(UNIT_BOX, assets.glow(colour));
-  mesh.scale.set(x, y, z);
-  return mesh;
-}
-
-const at = (object, x, y, z) => {
-  object.position.set(x, y, z);
-  return object;
-};
-
-/** An arm or a leg: a rod with rounded ends. */
-function limb(parent, from, to, radius, colour) {
-  const a = v3(...from), b = v3(...to);
-  parent.add(placeRod(rod(colour, 0.15), a, b, radius), at(ball(radius, colour, 0.15), ...from), at(ball(radius, colour, 0.15), ...to));
-}
 
 /** A soft glow stretched into a needle of light. */
 function needle(length, thickness, colour, angle, strength = 0.9) {
@@ -243,7 +219,7 @@ function lightPoint({ core, halo, haloTint, rays, tint = SOUL_WHITE, rayStrength
 /** A ring of light that can be faded: flat, facing +Z. */
 function ringOfLight(colour) {
   const mesh = new THREE.Mesh(assets.annulus(0.94, 1), new THREE.MeshBasicMaterial({
-    color: new THREE.Color().setRGB(...colour, THREE.SRGBColorSpace), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
+    color: new THREE.Color().setRGB(...colour, THREE.SRGBColorSpace), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
   }));
   mesh.rotation.x = Math.PI / 2;
   mesh.renderOrder = 5;
@@ -260,7 +236,7 @@ function ringOfLight(colour) {
 /** The inside of a huge ball of one colour: the sky of a world of light. */
 function worldOfLight(colour) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(45, 32, 16), new THREE.MeshBasicMaterial({
-    color: new THREE.Color().setRGB(...colour, THREE.SRGBColorSpace), side: THREE.BackSide, depthWrite: false,
+    color: new THREE.Color().setRGB(...colour, THREE.SRGBColorSpace), side: THREE.BackSide, depthWrite: false, toneMapped: false,
   }));
   mesh.renderOrder = -5;
   mesh.frustumCulled = false;
@@ -273,7 +249,7 @@ export class MeditationStage extends Stage {
   constructor() {
     super();
     this.defaultPose = { yaw: 0.5, pitch: 0.2, distance: 4.4 };
-    this.distanceRange = [0.15, 6];
+    this.distanceRange = [0.15, 12];
     /** The film runs while this is true. */
     this.isPlaying = false;
     /** Where the camera should be now: { yaw, pitch, distance }. The screen passes it on to the view. */
@@ -288,7 +264,15 @@ export class MeditationStage extends Stage {
     this._clock = 0;
     this._scene = '';
     this._sets = {};
+    this._paceTime = 0;
+    this._paceFrames = 0;
+    this._slow = 0;
+    this._eased = 0;
 
+    // The stars over everything, and the far galaxies seen once the Milky Way is left behind.
+    this._sky = nightSky();
+    this._farSky = farSky();
+    this.root.add(this._sky.root, this._farSky);
     this._buildHome();
     this._buildSolar();
     this._buildGalaxy();
@@ -313,8 +297,28 @@ export class MeditationStage extends Stage {
     if (this.isPlaying) {
       this._time = Math.min(TOTAL, this._time + dt);
       if (this._time >= TOTAL) this.isPlaying = false;
+      this._pace(dt);
     }
     this._apply();
+  }
+
+  /**
+   * The house's shadows are the costliest thing in the film. A device that cannot keep up while they
+   * are on show does without them: first the lamp's, then the Moon's.
+   */
+  _pace(dt) {
+    if (!this._gfx || this._scene !== 'home' || this._eased >= 2 || dt > 0.25) return;
+    this._paceTime += dt;
+    if (++this._paceFrames < 60) return;
+    // Two slow stretches in a row, so that one hitch while things load does not count.
+    this._slow = this._paceTime / this._paceFrames > 1 / 30 ? this._slow + 1 : 0;
+    this._paceTime = 0;
+    this._paceFrames = 0;
+    if (this._slow < 2) return;
+    this._slow = 0;
+    this._eased += 1;
+    this._home.ease(this._eased);
+    this._shadowStamp += 1;
   }
 
   // ---------------------------------------------------------------- Sets
@@ -336,6 +340,11 @@ export class MeditationStage extends Stage {
     if (name === this._scene) return;
     this._scene = name;
     this.cuts += 1;
+    // In the house the soul's light shines through whatever is in front of it: the face it rests on,
+    // then the ceiling and the roof. Out in space a planet can pass in front of it.
+    this._soul.group.traverse(part => {
+      if (part.material) part.material.depthTest = name !== 'home';
+    });
     for (const [key, { set, extras }] of Object.entries(this._sets)) {
       set.visible = key === name;
       for (const extra of extras) extra.visible = key === name;
@@ -348,6 +357,61 @@ export class MeditationStage extends Stage {
     set.scale.setScalar(size);
     // `drift` lowers the set in the picture, so that what the soul has left behind shows beneath it.
     set.position.set(-anchor[0] * size, -anchor[1] * size - 0.44 * drift, -anchor[2] * size + 0.26 * drift);
+    if (name === 'home') this._home.setSize(size);
+  }
+
+  // ---------------------------------------------------------------- The renderer
+
+  /** The house is lit by real lamps, so while the meditation is open the renderer casts shadows and tones the picture like film. */
+  attach(view) {
+    const { renderer, sky } = view.gfx;
+    this._gfx = view.gfx;
+    this._before = {
+      toneMapping: renderer.toneMapping, exposure: renderer.toneMappingExposure,
+      shadows: renderer.shadowMap.enabled, type: renderer.shadowMap.type, auto: renderer.shadowMap.autoUpdate, sky: sky.visible,
+    };
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Shadows are drawn again only when the house moves in the picture (see `frame`).
+    renderer.shadowMap.autoUpdate = false;
+    this._shadowKey = '';
+    sky.visible = false;
+    // The stage's own sky is far beyond the hills, so the camera must see further than usual.
+    view.camera.near = 0.02;
+    view.camera.far = 400;
+    this._environment = nightEnvironment(renderer);
+    view.scene.environment = this._environment.texture;
+    view.scene.environmentIntensity = 0.9;
+  }
+
+  detach(view) {
+    const { renderer, sky } = view.gfx;
+    const before = this._before;
+    if (!before) return;
+    renderer.toneMapping = before.toneMapping;
+    renderer.toneMappingExposure = before.exposure;
+    renderer.shadowMap.enabled = before.shadows;
+    renderer.shadowMap.type = before.type;
+    renderer.shadowMap.autoUpdate = before.auto;
+    sky.visible = before.sky;
+    view.scene.environment = null;
+    this._environment.dispose();
+    this._home.dispose();
+    this._gone = true;
+    this._gfx = null;
+  }
+
+  frame(camera) {
+    super.frame(camera);
+    if (!this._gfx || this._scene !== 'home') return;
+    const { set } = this._sets.home;
+    const key = `${set.position.x.toFixed(4)} ${set.position.y.toFixed(4)} ${set.position.z.toFixed(4)} ${set.scale.x.toFixed(4)} ${this._shadowStamp}`;
+    if (key !== this._shadowKey) {
+      this._shadowKey = key;
+      this._gfx.renderer.shadowMap.needsUpdate = true;
+    }
   }
 
   _spark(parent, size, colour, options, position = null) {
@@ -360,119 +424,33 @@ export class MeditationStage extends Stage {
 
   _buildHome() {
     const home = this._addSet('home');
-    const generator = new SeededGenerator(31);
-    const random = () => generator.next();
-
-    // The land at night, a garden, and the lights of the town.
-    home.add(at(cylinder(40, 0.02, [0.03, 0.065, 0.045], 0), 0, -0.06, 0));
-    home.add(at(cylinder(2.3, 0.02, [0.06, 0.15, 0.075], 0), 0, -0.045, 0));
-    home.add(at(box(0.5, 0.012, 1.7, [0.36, 0.31, 0.24], 0), 0, -0.03, 1.55));
-    const lights = [];
-    for (let i = 0; i < 420; i++) {
-      const reach = 5 + 33 * Math.sqrt(random()), angle = random() * 2 * Math.PI;
-      lights.push({ position: v3(Math.cos(angle) * reach, 0.02, Math.sin(angle) * reach), size: 0.03 + 0.05 * random() });
+    this._home = buildHome(this, home);
+    for (const extra of this._home.extras) {
+      extra.visible = false;
+      this.root.add(extra);
+      this._sets.home.extras.push(extra);
     }
-    home.add(assets.starCloud(lights, [1, 0.8, 0.5]));
-
-    // Neighbours' houses and trees.
-    for (let i = 0; i < 9; i++) {
-      const angle = 0.5 + i * 0.7 + 0.3 * random(), reach = 2.9 + 1.9 * random();
-      const wide = 0.8 + 0.5 * random(), tall = 0.6 + 0.3 * random(), deep = 0.7 + 0.4 * random();
-      const house = new THREE.Group();
-      house.add(at(box(wide, tall, deep, [0.2, 0.19, 0.2], 0), 0, tall / 2, 0));
-      house.add(at(box(wide + 0.1, 0.05, deep + 0.1, [0.16, 0.1, 0.09], 0), 0, tall + 0.025, 0));
-      house.add(at(panel(0.16, 0.18, 0.012, [1, 0.8, 0.42]), wide * 0.2, tall * 0.55, deep / 2 + 0.004));
-      house.position.set(Math.cos(angle) * reach, -0.05, -Math.sin(angle) * reach);
-      house.rotation.y = random() * 0.6 - 0.3;
-      home.add(house);
-    }
-    for (let i = 0; i < 14; i++) {
-      const angle = i * 0.449 + 0.2 * random(), reach = 1.45 + 1.4 * random(), tall = 0.5 + 0.5 * random();
-      // Keep the view from the front of the house clear.
-      if (Math.sin(angle) < -0.55 && reach < 2.4) continue;
-      const tree = new THREE.Group();
-      tree.add(at(cylinder(0.035, tall * 0.4, [0.2, 0.13, 0.08], 0), 0, tall * 0.2, 0));
-      tree.add(at(cone(tall * 0.3, tall * 0.8, [0.05, 0.17, 0.08], 0), 0, tall * 0.7, 0));
-      tree.position.set(Math.cos(angle) * reach, -0.05, -Math.sin(angle) * reach);
-      home.add(tree);
-    }
-
-    // The house: open at the front, like a doll's house, with a flat roof.
-    const wall = [0.78, 0.7, 0.58], wood = [0.42, 0.27, 0.16];
-    home.add(at(box(1.74, 0.04, 1.54, wood, 0.1), 0, -0.02, -0.05));
-    home.add(at(box(1.74, 1.0, 0.05, wall, 0), 0, 0.5, -0.8));
-    home.add(at(box(0.05, 1.0, 1.54, wall, 0), -0.845, 0.5, -0.05));
-    home.add(at(box(0.05, 1.0, 1.54, wall, 0), 0.845, 0.5, -0.05));
-    home.add(at(box(1.94, 0.06, 1.74, [0.56, 0.27, 0.17], 0), 0, 1.03, -0.05));
-    // A window on the night.
-    home.add(at(panel(0.44, 0.5, 0.012, [0.16, 0.24, 0.5]), 0.42, 0.6, -0.772));
-    home.add(at(panel(0.5, 0.03, 0.02, wood), 0.42, 0.6, -0.768), at(panel(0.03, 0.56, 0.02, wood), 0.42, 0.6, -0.768));
-    home.add(at(panel(0.5, 0.03, 0.02, wood), 0.42, 0.865, -0.768), at(panel(0.5, 0.03, 0.02, wood), 0.42, 0.335, -0.768));
-    home.add(at(panel(0.03, 0.56, 0.02, wood), 0.185, 0.6, -0.768), at(panel(0.03, 0.56, 0.02, wood), 0.655, 0.6, -0.768));
-    home.add(at(dot(0.035, [0.95, 0.95, 0.85]), 0.52, 0.72, -0.765));
-    // A rug, a lamp on a little table, and a plant.
-    home.add(at(cylinder(0.52, 0.012, [0.5, 0.13, 0.16], 0), 0, 0.006, 0.02));
-    home.add(at(cylinder(0.4, 0.014, [0.62, 0.42, 0.2], 0), 0, 0.007, 0.02));
-    home.add(at(box(0.18, 0.22, 0.18, wood, 0.2), -0.6, 0.11, -0.52));
-    home.add(at(dot(0.03, [1, 0.86, 0.55]), -0.6, 0.27, -0.52));
-    this._lamp = this._spark(home, 0.7, [1, 0.72, 0.36], { strength: 0.42, falloff: 1.8 }, [-0.6, 0.27, -0.5]);
-    home.add(at(cylinder(0.07, 0.11, [0.5, 0.26, 0.18], 0.1), 0.62, 0.055, -0.55));
-    for (const [x, z, lean] of [[0, 0, 0], [0.04, 0.02, 0.35], [-0.04, -0.01, -0.35]]) {
-      const leaf = at(cone(0.05, 0.3, [0.1, 0.36, 0.16], 0.2), 0.62 + x, 0.25, -0.55 + z);
-      leaf.rotation.z = lean;
-      home.add(leaf);
-    }
-
-    // Thin clouds high above the roof.
-    for (let i = 0; i < 9; i++) {
-      const cloud = assets.glowDisc(2.2 + 2.4 * random(), [0.8, 0.85, 0.98], { strength: 0.5, falloff: 1.4 });
-      cloud.position.set(4 * random() - 2, 8 + 5 * random(), 4 * random() - 2);
-      home.add(cloud);
-    }
-
+    this._shadowStamp = 0;
+    // The soul's own light falls on the face, and later on the ceiling and the roof.
+    this._soulLight = new THREE.PointLight(new THREE.Color().setRGB(0.86, 0.93, 1, THREE.SRGBColorSpace), 0, 0, 2);
+    this._setSoulLight = this._home.carry(this._soulLight);
     this._buildFigure(home);
   }
 
   /** Someone sitting cross-legged on a cushion, in plain white clothes. */
   _buildFigure(home) {
-    const figure = new THREE.Group();
-    figure.position.y = 0.06;
-    home.add(at(cylinder(0.27, 0.06, [0.3, 0.27, 0.6], 0.1), 0, 0.03, 0));
-
-    // Legs, crossed in front.
-    figure.add(at(blob(0.165, 0.078, 0.15, CLOTH), 0, 0.1, 0.02));
-    for (const side of [-1, 1]) {
-      limb(figure, [side * 0.07, 0.1, 0.04], [side * 0.215, 0.085, 0.17], 0.058, CLOTH);
-      limb(figure, [side * 0.215, 0.075, 0.17], [-side * 0.05, 0.06, 0.24], 0.047, CLOTH);
-      figure.add(at(blob(0.04, 0.022, 0.03, SKIN, 0.25), -side * 0.09, 0.05, 0.255));
-    }
-
-    // Body and arms; the hands rest in the lap.
-    this._chest = new THREE.Group();
-    this._chest.add(at(blob(0.127, 0.19, 0.097, CLOTH), 0, 0.3, 0));
-    this._chest.add(at(blob(0.168, 0.06, 0.088, CLOTH), 0, 0.42, 0));
-    figure.add(this._chest);
-    for (const side of [-1, 1]) {
-      limb(figure, [side * 0.162, 0.415, 0], [side * 0.207, 0.245, 0.035], 0.043, CLOTH);
-      limb(figure, [side * 0.207, 0.245, 0.035], [side * 0.05, 0.155, 0.165], 0.037, CLOTH);
-      figure.add(at(blob(0.045, 0.022, 0.034, SKIN, 0.25), side * 0.02, 0.147 + (side > 0 ? 0.012 : 0), 0.182));
-    }
-
-    // Head.
-    const head = new THREE.Group();
-    head.add(at(cylinder(0.034, 0.07, SKIN, 0.25), 0, 0.485, 0));
-    head.add(at(blob(0.082, 0.094, 0.086, SKIN, 0.25), 0, 0.585, 0.005));
-    head.add(at(blob(0.089, 0.086, 0.093, HAIR, 0.35), 0, 0.612, -0.014));
-    for (const side of [-1, 1]) head.add(at(blob(0.014, 0.022, 0.016, SKIN, 0.25), side * 0.083, 0.58, 0));
-    head.add(at(blob(0.011, 0.014, 0.012, SKIN, 0.25), 0, 0.57, 0.09));
-    head.add(at(blob(0.02, 0.0032, 0.004, [0.5, 0.2, 0.18], 0), 0, 0.543, 0.079));
-    this._eyes = [-1, 1].map(side => {
-      const eye = at(blob(0.014, 0.012, 0.006, DARK, 0.5), side * 0.031, 0.589, 0.079);
-      head.add(eye);
-      return eye;
-    });
-    figure.add(head);
-    home.add(figure);
+    this._figure = null;
+    loadFigure().then(figure => {
+      if (this._gone) return;
+      // Sized and placed so that the point between the eyebrows is exactly where the film puts the soul.
+      const scale = (FOREHEAD[1] - CUSHION_TOP) / figure.forehead[1];
+      figure.root.scale.setScalar(scale);
+      figure.root.position.set(FOREHEAD[0] - figure.forehead[0] * scale, CUSHION_TOP, FOREHEAD[2] - figure.forehead[2] * scale);
+      home.add(figure.root);
+      this._figure = figure;
+      this._shadowStamp += 1;
+      this._apply();
+    }).catch(error => console.warn('The meditator could not be loaded', error));
 
     // The glow of a soul at peace, and the way up.
     this._aura = this._spark(home, 1.7, WARM_WHITE, { strength: 0.4, falloff: 1.5 }, [0, 0.46, -0.14]);
@@ -508,7 +486,7 @@ export class MeditationStage extends Stage {
 
   _buildGalaxy() {
     const set = this._addSet('galaxy');
-    this._galaxy = new GalaxyNode('spiral', 1, { stars: 5200, seed: 7 });
+    this._galaxy = starGalaxy(1, { kind: 'barred', stars: 95000, seed: 7 });
     set.add(this._galaxy.root);
     this.billboards.push(...this._galaxy.billboards);
     this._galaxySpeck = this._spark(set, 1, [0.86, 0.9, 1], { strength: 1, falloff: 3, core: 1 });
@@ -518,21 +496,14 @@ export class MeditationStage extends Stage {
     const set = this._addSet('cosmos');
     const generator = new SeededGenerator(404);
     const random = () => generator.next();
-    const inBall = reach => {
-      const z = random() * 2 - 1, angle = random() * 2 * Math.PI, flat = Math.sqrt(1 - z * z);
-      return v3(flat * Math.cos(angle), z, flat * Math.sin(angle)).multiplyScalar(reach * Math.cbrt(random()));
-    };
-    // Galaxies beyond counting, each one a dot from here.
-    for (const tint of [[0.78, 0.86, 1], [1, 0.93, 0.78], [1, 0.8, 0.62]]) {
-      const points = [];
-      for (let i = 0; i < 340; i++) points.push({ position: inBall(1), size: 0.002 + 0.004 * random() });
-      set.add(assets.starCloud(points, tint));
-    }
-    // A few near enough to show their shapes.
+    // Galaxies beyond counting, gathered along threads. The way the soul flies is kept clear of them.
+    const field = deepField({ clear: p => Math.abs(p[0]) < 0.05 && Math.abs(p[1] - 0.27 * (p[2] + 0.2)) < 0.07 && p[2] > -0.3 });
+    set.add(field.root);
+    // A few near enough to show their stars.
     this._heroes = [];
-    const kinds = ['spiral', 'barred', 'spiral', 'irregular', 'spiral', 'barred', 'spiral', 'irregular', 'spiral'];
+    const kinds = ['spiral', 'barred', 'spiral', 'elliptical', 'spiral', 'barred', 'spiral', 'elliptical', 'spiral'];
     kinds.forEach((kind, index) => {
-      const galaxy = new GalaxyNode(kind, 0.06 + 0.06 * random(), { stars: 260, seed: 50 + index });
+      const galaxy = starGalaxy(0.05 + 0.05 * random(), { kind, stars: 7000, seed: 50 + index, wind: 3.4 + 1.4 * random(), glow: 0.35, light: 1.5 });
       const side = index % 2 ? 1 : -1;
       galaxy.root.position.set(side * (0.17 + 0.22 * random()), -0.08 - 0.25 * random(), -0.35 + index * 0.16);
       galaxy.root.rotation.set(0.4 + 1.2 * random(), random() * 3, random());
@@ -540,8 +511,6 @@ export class MeditationStage extends Stage {
       this.billboards.push(...galaxy.billboards);
       this._heroes.push(galaxy);
     });
-    this._cosmosGlow = this._spark(set, 3.4, [0.6, 0.66, 1], { strength: 0.16, falloff: 1.5 });
-    this._cosmosGlow.renderOrder = -2;
   }
 
   _buildAngels() {
@@ -718,6 +687,10 @@ export class MeditationStage extends Stage {
       case 'awake': this._wake(tau, f); break;
       default: this._room(time);
     }
+    // The sky behind it all: our own stars and Milky Way until the galaxy is left, then only far galaxies.
+    const near = this._scene === 'home' || this._scene === 'solar';
+    this._sky.set({ band: near ? 1 : 0, stars: near ? 1 : 0, twinkle: this._scene === 'home' ? 1 : 0 });
+    this._farSky.visible = this._scene === 'galaxy' || this._scene === 'cosmos';
     // The picture fades in at the very start.
     const opening = 1 - ramp(time, 0.2, 2.6);
     if (opening > this.veil.alpha) this.veil = { color: [0, 0, 0], alpha: opening };
@@ -736,9 +709,17 @@ export class MeditationStage extends Stage {
     this._soulSize = size;
   }
 
+  /** The soul's light in the house: where it is (in the house's own measurements) and how strong. */
+  _lightSoul(place, power) {
+    // A little in front of the skin, so that it lights the face and not only one spot.
+    const out = place === FOREHEAD ? 0.1 : 0;
+    this._soulLight.position.set(place[0], place[1], place[2] + out);
+    this._setSoulLight(power);
+  }
+
   /** How the meditator looks: eyes 0 closed to 1 open, and the strength of the glow around them and the way up. */
   _showFigure({ eyes, aura, column }) {
-    for (const eye of this._eyes) eye.scale.y = 0.0028 + 0.0092 * eyes;
+    this._figure?.setEyes(eyes);
     this._aura.visible = aura > 0.01;
     setGlow(this._aura, 0.4 * aura);
     this._column.visible = column > 0.01;
@@ -763,7 +744,8 @@ export class MeditationStage extends Stage {
     this._showSoul([FOREHEAD[0] - x, FOREHEAD[1] - y, FOREHEAD[2] - z], 0.38 * star * (1 + 0.5 * inward));
     this._ripple = Math.max(inward, 0.5 * aura);
     this._inward = inward;
-    setGlow(this._lamp, 0.42 * (1 - 0.6 * inward));
+    this._home.setLamp(1 - 0.6 * inward);
+    this._lightSoul(FOREHEAD, 0.05 * star);
   }
 
   /** Back in the body: the eyes open. */
@@ -774,7 +756,8 @@ export class MeditationStage extends Stage {
     this._camera(yaw, pitch, distance);
     this._showFigure({ eyes: ramp(tau, 14.5, 17.5), aura: 0.75, column: 0 });
     this._showSoul([FOREHEAD[0] - x, FOREHEAD[1] - y, FOREHEAD[2] - z], 0.38 * (1 - 0.35 * ramp(tau, 16, 30)));
-    setGlow(this._lamp, 0.42);
+    this._home.setLamp(1);
+    this._lightSoul(FOREHEAD, 0.05);
   }
 
   /** Any moment of the flight, out or back. */
@@ -793,12 +776,13 @@ export class MeditationStage extends Stage {
     const soul = LEAVE_SOUL(f);
     // The camera lets go of the body and follows the soul.
     const anchor = mix3(HEAD, soul, smooth(f / 0.22));
-    const size = Math.exp(Math.log(0.3) * ramp(f, 0.5, 1));
+    const size = Math.exp(Math.log(0.3) * ramp(f, 0.62, 1));
     this._place('home', size, anchor);
     this._camera(...LEAVE_CAMERA(f));
     this._showFigure({ eyes: 0, aura: 1 - 0.7 * ramp(f, 0, 0.3), column: 1 - ramp(f, 0.1, 0.4) });
     this._showSoul(soul.map((value, k) => (value - anchor[k]) * size), mix(0.38, 1, ramp(f, 0, 0.5)));
-    setGlow(this._lamp, 0.42);
+    this._home.setLamp(1);
+    this._lightSoul(soul, mix(0.05, 0.9, ramp(f, 0.02, 0.5)));
   }
 
   _solar(g) {
@@ -875,9 +859,8 @@ export class MeditationStage extends Stage {
   /** Everything that moves by itself: breathing, twinkling, turning. */
   _animate() {
     const t = this._clock;
-    const breath = Math.sin(t * 0.9);
-    this._chest.scale.set(1 + 0.012 * breath, 1 + 0.008 * breath, 1 + 0.03 * breath);
-    this._chest.position.y = 0.003 * breath;
+    // Slow, even breathing.
+    this._figure?.setBreath(Math.sin(t * 0.9));
 
     // The soul: a steady point with slowly turning rays, a little brighter once it is full.
     const full = this._full, size = this._soulSize * (1 + 0.04 * Math.sin(t * 2.3));

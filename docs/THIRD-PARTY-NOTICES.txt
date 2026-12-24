@@ -16,6 +16,11 @@ Planet, Moon, Sun and star-field textures — textures/
   Solar System Scope, https://www.solarsystemscope.com/textures/
   Creative Commons Attribution 4.0 International (CC BY 4.0).
 
+The meditating figure — models/
+  Built from MakeHuman's base mesh, skeleton, targets, skin, hair, eyes and clothes
+  (Data Collection AB, Joel Palmius, Jonas Hauquier; originally Manuel Bastioni).
+  Released as CC0 1.0 Universal (public domain). http://www.makehumancommunity.org
+
 Narration — narration/
   Spoken by the Kokoro-82M text-to-speech model (voice "am_michael"). Apache License 2.0.
   https://huggingface.co/hexgrad/Kokoro-82M

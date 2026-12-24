@@ -4,5 +4,7 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 tools/narration/.venv/
+tools/figure/.venv/
+tools/figure/.cache/
 __pycache__/
 release/screenshots/

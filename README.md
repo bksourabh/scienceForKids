@@ -83,6 +83,18 @@ The meditation is one film, and everything in it is worked out from a single num
   the words, keeps the screen awake, pauses when the app or tab goes to the background, and hides the buttons after a
   few seconds of playing (a tap brings them back; a second tap pauses).
 
+On the web the first set and the skies are drawn in more detail than in the app, by files that have no Swift twin:
+
+- `docs/js/scene/meditationHome.js` is the house: a furnished room, a veranda, a garden and a small town at night, with
+  painted wood, plaster and roof-tile textures. Unlike the rest of the site it is lit by real lights (the Moon, a table
+  lamp, the soul itself) that cast shadows, so `meditationStage.js` switches the renderer to shadows and filmic tone
+  mapping while the meditation is open (`attach`) and puts it back afterwards (`detach`).
+- `docs/js/scene/meditationFigure.js` loads the meditator from `docs/models/`: a realistic seated figure built from
+  [MakeHuman](http://www.makehumancommunity.org)'s public-domain assets by `tools/figure/build.py`
+  (see [tools/figure/README.md](tools/figure/README.md)). Its eyes close and open and its chest moves with the breath.
+- `docs/js/scene/meditationSpace.js` draws the night sky with the band of the Milky Way, our galaxy as about a hundred
+  thousand stars in spiral arms with dust lanes, and the far galaxies strung along the threads of the cosmic web.
+
 ## Narration
 
 The voice is recorded ahead of time, so it sounds the same on every phone and browser and works offline in the app.
@@ -109,6 +121,7 @@ cd docs && python3 -m http.server 8000     # then open http://localhost:8000
 | `docs/js/lessons` | One module per lesson: builds its stage, its controls, and what each step shows. `index.js` lists them. |
 | `docs/js/ui` | Pages (landing, topic, lesson frame, explorer, quiz, the guided meditation), the narrator (`narrator.js`) and the controls lessons use (`widgets.js`). |
 | `docs/narration` | The narrator's recorded clips (see [Narration](#narration)). |
+| `docs/models` | The meditating figure: one binary mesh file, its JSON header and its textures (see [The guided meditation](#the-guided-meditation)). |
 | `docs/js/data` | Lesson text, quiz bank, planet facts and the meditation script. `lessons.js`, `quiz-bank.js` and `bodies.js` were generated from the Swift files of the same name, and `meditation.js` matches `Meditation.swift`, so edit both when the wording changes. |
 
 Addresses are hash routes, e.g. `#/lesson/blackHole?step=2`, `#/explore?body=saturn`, `#/quiz/universe`,
