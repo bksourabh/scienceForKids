@@ -15,12 +15,14 @@ import sys
 import numpy as np
 from PIL import Image
 
+import bake
 import fetch
 import mh
 from mh import unit, degrees, rotation, frame, from_to
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(os.path.join(HERE, '..', '..', 'docs', 'models'))
+# FIGURE_OUT names another folder to write to, to try a change without touching the website's files.
+OUT = os.environ.get('FIGURE_OUT') or os.path.normpath(os.path.join(HERE, '..', '..', 'docs', 'models'))
 NAME = 'meditator'
 
 # ---------------------------------------------------------------- Who is sitting
@@ -31,15 +33,18 @@ AGE_OLD = 0.1                      # 0 = 25 years, 1 = 90 years
 SMILE = 0.3                        # a calm face: the corners of the mouth lifted a little
 
 SKIN = 'skins/young_asian_male/young_asian_male.mhmat'
-SKIN_TINT = (0.72, 0.56, 0.44)     # multiplied in linear light: a medium brown
+SKIN_TINT = (0.76, 0.64, 0.55)     # multiplied in linear light: a medium brown
 LIPS = (0.9, (0.74, 0.72, 0.76))   # how far rosy skin (the lips) is toned down, and to what
 HAIR = os.environ.get('FIGURE_HAIR', 'short01')          # the environment can name another, to try it
-HAIR_TINT = (0.85, 0.8, 0.76)
+HAIR_TINT = (1.0, 0.86, 0.74)
 EYEBROWS = os.environ.get('FIGURE_EYEBROWS', 'eyebrow012')
 EYELASHES = 'eyelashes01'
 EYES = 'high-poly'
 EYE_MATERIAL = 'eyes/materials/brown.mhmat'
-CLOTHES = 'male_casualsuit03'
+CLOTHES = os.environ.get('FIGURE_CLOTHES', 'male_casualsuit03')
+# The shirt is worn as a short kurta: its turned-down collar is taken off, which leaves the band it stood on.
+COLLAR_ABOVE = 6.0                 # in the garment's own file, the collar is all that lies above this height
+LOOSE = {'top': 0.05, 'legs': 0.09}   # how far the cloth is let out from the body (decimetres)
 
 # ---------------------------------------------------------------- How they sit (decimetres)
 #
@@ -49,25 +54,31 @@ CLOTHES = 'male_casualsuit03'
 HIP_HEIGHT = 0.8
 POSE = {
     'pelvis_tilt': 7,              # degrees the pelvis rolls back, as it does on the floor
-    'spine': {'spine05': 4, 'spine04': 3, 'spine03': 2, 'spine02': 0, 'spine01': 0},
-    'neck': {'neck01': -4, 'neck02': -1, 'head': 5},
-    'shoulders': 4,                # degrees the shoulders drop
+    'spine': {'spine05': 4, 'spine04': 3, 'spine03': 2, 'spine02': 1, 'spine01': 0},
+    'neck': {'neck01': -3, 'neck02': -1, 'head': 6},
+    'shoulders': 8,                # degrees the shoulders drop
     # Each leg: where the ankle goes, and the way the knee points.
     'legs': {
-        'R': {'ankle': (1.5, 0.55, 2.9), 'knee': (-1, 0.14, 0.42), 'toes': (0.92, -0.25, 0.3), 'sole': (0.1, 0.45, -0.9)},
-        'L': {'ankle': (-1.3, 0.62, 4.15), 'knee': (1, 0.16, 0.5), 'toes': (-0.92, -0.25, 0.3), 'sole': (-0.1, 0.5, -0.86)},
+        'R': {'ankle': (1.0, 0.5, 2.45), 'knee': (-1, 0.12, 0.42), 'toes': (0.96, -0.2, 0.05), 'sole': (0.1, 0.45, -0.9)},
+        'L': {'ankle': (-1.5, 0.6, 4.0), 'knee': (1, 0.14, 0.5), 'toes': (-0.92, -0.25, 0.3), 'sole': (-0.1, 0.5, -0.86)},
     },
-    # Each hand rests on its own knee.
+    # Each hand rests on its own thigh, just above the knee; the elbows hang.
     'arms': {
-        'R': {'elbow': (-0.75, -0.35, -0.55)},
-        'L': {'elbow': (0.75, -0.35, -0.55)},
+        'R': {'elbow': (-0.2, -0.7, -0.7)},
+        'L': {'elbow': (0.2, -0.7, -0.7)},
     },
-    'hand': {'back': 1.7, 'up': 1.0, 'droop': 0.08},
-    'fingers': {2: (20, 24, 14), 3: (23, 26, 15), 4: (26, 28, 16), 5: (29, 30, 17)},
-    'thumb': (6, 8, 8),
-    'fingers_together': 0.75,      # how far the spread fingers of the base mesh are closed up
+    'hand': {'back': 2.3, 'up': 1.3, 'droop': 0.2},
+    'fingers': {2: (10, 16, 10), 3: (12, 18, 11), 4: (14, 20, 12), 5: (17, 22, 13)},
+    'thumb': (4, 6, 6),
+    'fingers_together': 0.7,       # how far the spread fingers of the base mesh are closed up
 }
-BREATH = {'spine03': (0.008, 0.012), 'spine02': (0.014, 0.03), 'spine01': (0.008, 0.016)}   # (sideways, front to back)
+BREATH = {'spine04': (0.004, 0.014), 'spine03': (0.008, 0.016), 'spine02': (0.014, 0.03), 'spine01': (0.008, 0.016)}   # (sideways, front to back)
+BREATH_SHOULDERS = 1.1             # degrees the shoulders lift as the chest fills
+
+# How far the figure sinks into what it sits on (metres): a cushion gives a little.
+SINK = 0.012
+# The meshes that are subdivided once, so that ears, fingers and folds are round.
+SMOOTH = ('body', 'clothes', 'eyes')
 
 FOLDS = ['root', 'pelvis.L', 'pelvis.R', 'upperleg01.L', 'upperleg01.R', 'upperleg02.L', 'upperleg02.R',
          'lowerleg01.L', 'lowerleg01.R', 'spine05']
@@ -106,8 +117,9 @@ def solve_pose(skeleton, heads, tails, breath=0.0):
     local['root'] = degrees(X, -POSE['pelvis_tilt'])
     for name, angle in {**POSE['spine'], **POSE['neck']}.items():
         local[name] = degrees(X, angle)
-    local['clavicle.L'] = degrees([0, 0, 1], -POSE['shoulders'])
-    local['clavicle.R'] = degrees([0, 0, 1], POSE['shoulders'])
+    drop = POSE['shoulders'] - BREATH_SHOULDERS * breath
+    local['clavicle.L'] = degrees([0, 0, 1], -drop)
+    local['clavicle.R'] = degrees([0, 0, 1], drop)
     for name, (wide, deep) in BREATH.items():
         scale[name] = np.diag([1 + wide * breath, 1 + 0.004 * breath, 1 + deep * breath])
 
@@ -227,9 +239,33 @@ class Part:
 
     def __init__(self, name, material, weights, faces, uvs):
         self.name, self.material, self.weights = name, material, weights
+        self.faces = faces
         self.tri_v, self.tri_t = triangles_of(faces)
         self.uvs = uvs
         self.shapes = {}
+
+    def keep(self, wanted):
+        """Drops the faces for which `wanted` is false."""
+        self.faces = [face for face, yes in zip(self.faces, wanted) if yes]
+        self.tri_v, self.tri_t = triangles_of(self.faces)
+
+
+def patches(faces, count):
+    """For each face, a number naming the patch of the texture it lies in (faces that share texture points)."""
+    parent = list(range(count))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for face in faces:
+        for (_, a), (_, b) in zip(face, face[1:]):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[ra] = rb
+    return [find(face[0][1]) for face in faces]
 
 
 def build_parts():
@@ -246,23 +282,46 @@ def build_parts():
         return info
 
     clothes = proxy('clothes', f'clothes/{CLOTHES}', 'cloth')
+    cloth = proxies['clothes'][1]
+    rest, _, _, _ = mh.read_obj(fetch.pack(f"clothes/{CLOTHES}/{clothes['obj_file']}"))
+    # The garment is sewn from pieces, each a patch of its own on the texture. Of the two pieces
+    # that make the collar, the larger is the part that turns down.
+    pieces = patches(cloth.faces, len(cloth.uvs))
+    collar = sorted((piece for piece in set(pieces) if min(rest[v][1] for face, of in zip(cloth.faces, pieces) if of == piece for v, _ in face) > COLLAR_ABOVE),
+                    key=lambda piece: -pieces.count(piece))
+    if len(collar) == 2:
+        cloth.keep([piece != collar[0] for piece in pieces])
+    # Which vertices belong to the top, and which to the trousers: the two are not joined.
+    joined = patches([[(v, v) for v, _ in face] for face in cloth.faces], len(rest))
+    upper = {piece for face, piece in zip(cloth.faces, joined) if any(rest[v][1] > 3 for v, _ in face)}
+    let_out = np.zeros(len(rest))
+    for face, piece in zip(cloth.faces, joined):
+        for v, _ in face:
+            let_out[v] = LOOSE['top'] if piece in upper else LOOSE['legs']
     proxy('hair', f'hair/{HAIR}', 'hair')
     proxy('eyebrows', f'eyebrows/{EYEBROWS}', 'eyebrows')
     proxy('eyelashes', f'eyelashes/{EYELASHES}', 'eyelashes')
     proxy('eyes', f'eyes/{EYES}', 'eyes')
     # The eyes come with a clear shell over each one, mapped to a transparent patch of the texture.
-    # Without it the eyeball itself shows, which is all that is needed here.
-    eyes = proxies['eyes'][1]
+    # It becomes a mesh of its own, drawn as nothing but the gleam of a wet eye.
+    info, eyes = proxies['eyes']
     alpha = np.asarray(Image.open(texture_of(EYE_MATERIAL)).convert('RGBA'))[..., 3]
-    centre = eyes.uvs[eyes.tri_t].mean(axis=1)
+    centre = np.array([eyes.uvs[[t for _, t in face]].mean(axis=0) for face in eyes.faces])
     column = np.clip((centre[:, 0] * alpha.shape[1]).astype(int), 0, alpha.shape[1] - 1)
     row = np.clip(((1 - centre[:, 1]) * alpha.shape[0]).astype(int), 0, alpha.shape[0] - 1)
     solid = alpha[row, column] > 128
-    eyes.tri_v, eyes.tri_t = eyes.tri_v[solid], eyes.tri_t[solid]
+    cornea = Part('cornea', 'cornea', eyes.weights, eyes.faces, eyes.uvs)
+    cornea.keep(~solid)
+    eyes.keep(solid)
+    proxies['cornea'] = (info, cornea)
 
     # The body, without the parts the clothes cover.
     hidden = np.zeros(len(base), dtype=bool)
     hidden[clothes['delete']] = True
+    # The shirt hides the whole chest, but it is open at the neck and down the front: the skin
+    # behind the opening is kept, or one would see through to the inside of the shirt's back.
+    x, y, z = base[:, 0], base[:, 1], base[:, 2]
+    hidden[(z > 0) & (((np.abs(x) < 1.7) & (y > 4.9)) | ((np.abs(x) < 0.8) & (y > 1.0)))] = False
     faces = [face for face, group in zip(base_faces, base_groups)
              if group == 'body' and not all(hidden[v] for v, _ in face)]
     body = Part('body', 'skin', weights, faces, base_uv)
@@ -272,6 +331,7 @@ def build_parts():
         body.shapes[key] = shape
         for info, part in proxies.values():
             part.shapes[key] = mh.fit_proxy(info, shape)
+        cloth.shapes[key] = cloth.shapes[key] + mh.vertex_normals(cloth.shapes[key], cloth.tri_v) * let_out[:, None]
     parts = [body] + [part for _, part in proxies.values()]
     return skeleton, shapes, parts
 
@@ -330,6 +390,91 @@ def relax(points, triangles, strength, rounds=4):
     return out
 
 
+# ---------------------------------------------------------------- Finishing
+
+def subdivide(part, states):
+    """Splits every face of a part in four, rounding it off, in all of its poses."""
+    count = len(states[(part.name, 'closed')])
+    P, T, quads = mh.catmull_clark(part.faces, count, max(len(part.uvs), 1))
+    for key in [key for key in states if key[0] == part.name]:
+        states[key] = P @ states[key]
+    if len(part.uvs):
+        part.uvs = T @ part.uvs
+    part.faces = [[tuple(corner) for corner in quad] for quad in quads.tolist()]
+    part.tri_v = np.concatenate([quads[:, [0, 1, 2], 0], quads[:, [0, 2, 3], 0]])
+    part.tri_t = np.concatenate([quads[:, [0, 1, 2], 1], quads[:, [0, 2, 3], 1]])
+
+
+def seated(points, middle):
+    """MakeHuman's decimetres to metres, with the origin on the seat below the middle of the head.
+    What would go through the seat is pressed into the little way that a cushion gives."""
+    out = (points - middle) * 0.1
+    below = out[:, 1] < 0
+    out[below, 1] = -SINK * (1 - np.exp(out[below, 1] / SINK))
+    return out
+
+
+def sample(image, uv):
+    """The values of a picture (h×w×c, 0...1) at texture coordinates, taking the four nearest pixels."""
+    h, w = image.shape[:2]
+    x = np.clip(uv[:, 0] * w - 0.5, 0, w - 1.001)
+    y = np.clip((1 - uv[:, 1]) * h - 0.5, 0, h - 1.001)
+    x0, y0 = x.astype(int), y.astype(int)
+    fx, fy = (x - x0)[:, None], (y - y0)[:, None]
+    return (image[y0, x0] * (1 - fx) + image[y0, x0 + 1] * fx) * (1 - fy) + (image[y0 + 1, x0] * (1 - fx) + image[y0 + 1, x0 + 1] * fx) * fy
+
+
+def bake_tones(parts, final, brow):
+    """For each mesh that is shaded with them, four numbers per vertex (0...1):
+    how open it is to the sky, how much it shines, how thin it is, and how far under the hair it is."""
+    by_name = {part.name: part for part in parts}
+    mesh = lambda name, state='closed': (final[(name, state)], by_name[name].tri_v)
+    normals = lambda name, state='closed': mh.vertex_normals(*mesh(name, state))
+    everything = bake.scene([mesh('body'), mesh('clothes'), mesh('hair')])
+    tones = {}
+
+    body, triangles = mesh('body')
+    n = normals('body')
+    tone = np.zeros((len(body), 4))
+    tone[:, 0] = bake.smooth(bake.occlusion(everything, body, n), triangles)
+    tone[:, 2] = bake.smooth(bake.thinness(bake.scene([mesh('body')], floor=False), body, n), triangles, rounds=2)
+    tone[:, 3] = bake.smooth(bake.covered(bake.scene([mesh('hair')], floor=False), body, n), triangles, rounds=2)
+    # Shine: the lips, which the skin's picture shows as rosy, and the nose, forehead and chin.
+    part = by_name['body']
+    uv_of = np.zeros((len(body), 2))
+    uv_of[part.tri_v.reshape(-1)] = part.uvs[np.maximum(part.tri_t.reshape(-1), 0)]
+    skin = np.asarray(Image.open(texture_of(SKIN)).convert('RGB'), dtype=np.float64) / 255
+    colour = sample(skin, uv_of)
+    rosy = np.clip((colour[:, 0] / np.maximum(colour[:, 1], 1e-3) - 1.3) / 0.3, 0, 1)
+    head = body[:, 1] > brow[1] - 0.16
+    front = np.nonzero(head & (np.abs(body[:, 0]) < 0.012) & (body[:, 1] < brow[1] - 0.02))[0]
+    nose = body[front[np.argmax(body[front, 2])]]
+    blob = lambda centre, reach: np.exp(-((body - centre) ** 2).sum(axis=1) / (2 * reach * reach)) * head
+    shine = 0.85 * rosy * head + 0.6 * blob(nose, 0.02) + 0.4 * blob(brow + [0, 0.025, -0.005], 0.035) + 0.25 * blob(nose + [0, -0.062, -0.018], 0.018)
+    tone[:, 1] = np.clip(bake.smooth(shine, triangles), 0, 1)
+    tones['body'] = tone
+
+    for name in ('clothes', 'hair'):
+        points, triangles = mesh(name)
+        tone = np.zeros((len(points), 4))
+        if name == 'hair':
+            # Cards of hair are seen from both sides: take the more open side.
+            a = bake.occlusion(everything, points, normals(name), reach=0.05, rays=64, lift=0.0015)
+            b = bake.occlusion(everything, points, -normals(name), reach=0.05, rays=64, lift=0.0015)
+            tone[:, 0] = bake.smooth(np.maximum(a, b), triangles, rounds=2)
+        else:
+            tone[:, 0] = bake.smooth(bake.occlusion(everything, points, normals(name), lift=0.001), triangles)
+        tones[name] = tone
+
+    # The eyeballs, as the open lids shade them.
+    lids = bake.scene([mesh('body', 'open')], floor=False)
+    points, triangles = mesh('eyes', 'open')
+    tone = np.zeros((len(points), 4))
+    tone[:, 0] = bake.smooth(bake.occlusion(lids, points, normals('eyes', 'open'), reach=0.02, rays=64, lift=0.0003), triangles)
+    tones['eyes'] = tone
+    return tones, nose
+
+
 # ---------------------------------------------------------------- Writing
 
 class Buffer:
@@ -344,15 +489,15 @@ class Buffer:
         return offset
 
 
-def write_part(buffer, part, states, to_metres):
+def write_part(buffer, part, final, tone=None):
     """Splits vertices where the texture has a seam and writes the part. Returns its header."""
-    closed = to_metres(states[(part.name, 'closed')])
-    # Shaded as if nothing had been flattened, or the edge of the flat part shows as a dark crease.
-    normals = mh.vertex_normals(to_metres(states[(part.name, 'closed')], flatten=False), part.tri_v)
+    closed = final[(part.name, 'closed')]
+    normals = mh.vertex_normals(closed, part.tri_v)
     pairs = np.stack([part.tri_v.reshape(-1), part.tri_t.reshape(-1)], axis=1)
     unique, inverse = np.unique(pairs, axis=0, return_inverse=True)
     used_v, used_t = unique[:, 0], unique[:, 1]
     count = len(unique)
+    wide = count >= 65536
     index = inverse.reshape(-1, 3)
     points = closed[used_v]
     low, high = points.min(axis=0), points.max(axis=0)
@@ -361,8 +506,8 @@ def write_part(buffer, part, states, to_metres):
         'name': part.name, 'material': part.material, 'vertices': int(count), 'triangles': int(len(index)),
         'position': {'offset': buffer.add(np.round((points - low) / span * 65535).astype('<u2')),
                      'min': [round(float(x), 6) for x in low], 'max': [round(float(x), 6) for x in high]},
-        'normal': {'offset': buffer.add(np.round(normals[used_v] * 127).astype('i1'))},
-        'index': {'offset': buffer.add(index.astype('<u2' if count < 65536 else '<u4')), 'type': 'uint16' if count < 65536 else 'uint32'},
+        'normal': {'offset': buffer.add(np.round(normals[used_v] * 32767).astype('<i2'))},
+        'index': {'offset': buffer.add(index.astype('<u4' if wide else '<u2')), 'type': 'uint32' if wide else 'uint16'},
         'morphs': [],
     }
     if len(part.uvs):
@@ -371,8 +516,10 @@ def write_part(buffer, part, states, to_metres):
         uv_span = np.where(uv_high - uv_low > 1e-9, uv_high - uv_low, 1)
         header['uv'] = {'offset': buffer.add(np.round((uv - uv_low) / uv_span * 65535).astype('<u2')),
                         'min': [float(x) for x in uv_low], 'max': [float(x) for x in uv_high]}
+    if tone is not None:
+        header['tone'] = {'offset': buffer.add(np.round(np.clip(tone[used_v], 0, 1) * 255).astype('u1'))}
     for morph in ('open', 'breath'):
-        other = to_metres(states[(part.name, morph)])
+        other = final[(part.name, morph)]
         delta = (other - closed)[used_v]
         size = np.abs(delta).max()
         if size < 2e-5:
@@ -380,10 +527,10 @@ def write_part(buffer, part, states, to_metres):
         moved = np.nonzero(np.abs(delta).max(axis=1) > 1e-5)[0]
         step = size / 32767
         entry = {'name': morph, 'count': int(len(moved)), 'scale': float(step),
-                 'index': {'offset': buffer.add(moved.astype('<u2' if count < 65536 else '<u4'))},
+                 'index': {'offset': buffer.add(moved.astype('<u4' if wide else '<u2'))},
                  'position': {'offset': buffer.add(np.round(delta[moved] / step).astype('<i2'))}}
         if morph == 'open':
-            turn = (mh.vertex_normals(other, part.tri_v) - mh.vertex_normals(closed, part.tri_v))[used_v][moved]
+            turn = (mh.vertex_normals(other, part.tri_v) - normals)[used_v][moved]
             entry['normal'] = {'offset': buffer.add(np.round(np.clip(turn, -1.98, 1.98) * 64).astype('i1'))}
         header['morphs'].append(entry)
     return header
@@ -394,44 +541,53 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     skeleton, shapes, parts = build_parts()
     states, floor, joints = posed_parts(skeleton, shapes, parts)
+    for part in parts:
+        if part.name in SMOOTH:
+            subdivide(part, states)
+        if part.name == 'clothes':
+            # A last, light smoothing takes out what pinches are left at the knees and elbows.
+            for key in [key for key in states if key[0] == part.name]:
+                states[key] = relax(states[key], part.tri_v, np.full(len(states[key]), 0.3), rounds=2)
 
-    # To metres, with the floor at y = 0 and the origin straight below the middle of the head.
-    body = states[('body', 'closed')]
+    # To metres, with the seat at y = 0 and the origin straight below the middle of the head.
     h = skeleton.index['head']
     crown = joints['linear'][h] @ (joints['tails'][h] - joints['heads'][h]) + joints['posed'][h]
     middle = np.array([0.0, floor, (joints['posed'][h][2] + crown[2]) / 2])
-    def to_metres(points, flatten=True):
-        out = (points - middle) * 0.1
-        if flatten:
-            out[:, 1] = np.maximum(out[:, 1], 0.002)    # what is pressed into the floor lies flat on it
-        return out
+    final = {key: seated(points, middle) for key, points in states.items()}
 
-    buffer = Buffer()
-    headers = [write_part(buffer, part, states, to_metres) for part in parts]
-    seen = to_metres(body[:BODY_COUNT])
-    # The point between the eyebrows: the base vertex nearest the middle of the brow line.
+    # The point between the eyebrows: the vertex nearest the middle of the brow line.
+    seen = final[('body', 'closed')]
     eye = (joints['posed'][skeleton.index['eye.L']] + joints['posed'][skeleton.index['eye.R']]) / 2
     head_turn = joints['linear'][skeleton.index['head']]
     aim = (eye + head_turn @ np.array([0, 0.22, 0.9]) - middle) * 0.1
-    front = np.nonzero((np.abs(seen[:, 0]) < 0.004))[0]
-    brow = front[np.argmin(np.linalg.norm(seen[front] - aim, axis=1))]
+    body = next(part for part in parts if part.name == 'body')
+    shown = np.unique(body.tri_v)
+    front = shown[np.abs(seen[shown, 0]) < 0.004]
+    brow = seen[front[np.argmin(np.linalg.norm(seen[front] - aim, axis=1))]]
+
+    tones, nose = bake_tones(parts, final, brow)
+    buffer = Buffer()
+    headers = [write_part(buffer, part, final, tones.get(part.name)) for part in parts]
     hips = (joints['posed'][skeleton.index['upperleg01.L']] + joints['posed'][skeleton.index['upperleg01.R']]) / 2
-    everything = np.concatenate([to_metres(states[(part.name, 'closed')])[np.unique(part.tri_v)] for part in parts])
+    everything = np.concatenate([final[(part.name, 'closed')][np.unique(part.tri_v)] for part in parts])
     info = {
-        'version': 1,
+        'version': 2,
         'buffer': f'{NAME}.bin',
-        'forehead': [round(float(x), 5) + 0.0 for x in seen[brow]],
+        'forehead': [round(float(x), 5) + 0.0 for x in brow],
+        'nose': [round(float(x), 5) + 0.0 for x in nose],
         'top': round(float(everything[:, 1].max()), 5),
         'hips': [round(float(x), 4) for x in (hips - middle) * 0.1],
+        'sink': SINK,
         'size': {'min': [round(float(x), 4) for x in everything.min(axis=0)], 'max': [round(float(x), 4) for x in everything.max(axis=0)]},
         'triangles': int(sum(h['triangles'] for h in headers)),
         'materials': {
-            'skin': {'map': f'{NAME}-skin.webp'},
-            'cloth': {'map': f'{NAME}-cloth.webp', 'normalMap': f'{NAME}-cloth-normal.webp'},
+            'skin': {'map': f'{NAME}-skin.webp', 'detailMap': f'{NAME}-skin-detail.webp'},
+            'cloth': {'map': f'{NAME}-cloth.webp', 'normalMap': f'{NAME}-cloth-normal.webp', 'detailMap': f'{NAME}-cloth-weave.webp'},
             'hair': {'map': f'{NAME}-hair.webp'},
             'eyebrows': {'map': f'{NAME}-eyebrows.webp'},
             'eyelashes': {'map': f'{NAME}-eyelashes.webp'},
             'eyes': {'map': f'{NAME}-eyes.webp'},
+            'cornea': {},
         },
         'meshes': headers,
     }
@@ -440,7 +596,9 @@ def main():
     with open(os.path.join(OUT, f'{NAME}.json'), 'w') as out:
         json.dump(info, out, separators=(',', ':'))
     print(f"{NAME}.bin {len(buffer.data) / 1e6:.2f} MB, {info['triangles']} triangles, forehead {info['forehead']}, top {info['top']}")
-    print('size', info['size'])
+    print('size', info['size'], 'hips', info['hips'])
+    for header in headers:
+        print(f"  {header['name']:10s} {header['vertices']:6d} vertices {header['triangles']:6d} triangles")
     if not quick:
         import textures
         textures.write_all(OUT, NAME, sys.modules[__name__])

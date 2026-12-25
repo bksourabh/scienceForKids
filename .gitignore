@@ -6,5 +6,10 @@ xcuserdata/
 tools/narration/.venv/
 tools/figure/.venv/
 tools/figure/.cache/
+tools/sky/.venv/
+tools/sky/.cache/
+tools/house/.venv/
+tools/house/.cache/
+tools/earth/.cache/
 __pycache__/
 release/screenshots/

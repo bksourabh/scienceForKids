@@ -16,7 +16,8 @@ export function clipName(text) {
   return hash.toString(16).padStart(8, '0');
 }
 
-const clipURL = text => new URL(`../../narration/${clipName(text)}.m4a`, import.meta.url).href;
+/** Clips are kept by language: English in narration/, the meditation's Hindi in narration-hi/. */
+const clipURL = (text, folder = 'narration') => new URL(`../../${folder}/${clipName(text)}.m4a`, import.meta.url).href;
 
 function remembered() {
   try {
@@ -66,7 +67,7 @@ function playPart(request) {
     finish(request);
     return;
   }
-  player.src = clipURL(request.parts[request.index]);
+  player.src = clipURL(request.parts[request.index], request.folder);
   const started = player.play();
   started?.then(() => {
     if (current !== request) return;
@@ -142,11 +143,12 @@ export const narrator = {
   /**
    * Read one text, or several one after another, if narration is switched on.
    * `onPart(index)` is called as each text starts, and with -1 when the reading is over or stopped.
+   * `folder` names where the clips are, for text in a language other than English.
    */
-  say(texts, { onPart } = {}) {
+  say(texts, { onPart, folder } = {}) {
     narrator.stop();
     if (!enabled) return;
-    begin({ parts: [texts].flat(), index: 0, onPart });
+    begin({ parts: [texts].flat(), index: 0, onPart, folder });
   },
 
   stop() {

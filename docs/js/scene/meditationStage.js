@@ -1,7 +1,8 @@
 // The guided meditation: a soul's journey from a quiet room, out past the planets and galaxies,
 // through a world of white light to Paramdham, and home again. It began as a port of
-// MeditationStage.swift and keeps that film's timing, paths and last two sets; the house, the meditator
-// and the skies are the web's own (meditationHome.js, meditationFigure.js, meditationSpace.js).
+// MeditationStage.swift and keeps that film's timing, paths and last two sets; the house, the meditator,
+// the Earth and the skies are the web's own (meditationHome.js, meditationFigure.js, meditationEarth.js,
+// meditationSpace.js), and so is the way the picture is developed (meditationFilm.js, see `draw`).
 //
 // The whole film is a function of one number, `time` (seconds). Six sets are built once: the house,
 // the solar system, the Milky Way, the far galaxies, the world of angels and Paramdham. Only one is
@@ -19,6 +20,8 @@ import { TOTAL, chapterAt, chapterById } from '../data/meditation.js';
 import { buildHome, nightEnvironment, CUSHION_TOP } from './meditationHome.js';
 import { nightSky, starGalaxy, deepField, farSky } from './meditationSpace.js';
 import { loadFigure } from './meditationFigure.js';
+import { RealEarth } from './meditationEarth.js';
+import { Film, PLAIN_LOOK } from './meditationFilm.js';
 
 // ---------------------------------------------------------------- Timing helpers
 
@@ -243,6 +246,19 @@ function worldOfLight(colour) {
   return mesh;
 }
 
+// ---------------------------------------------------------------- The look of each set
+
+/** How each set is photographed: see PLAIN_LOOK in meditationFilm.js. */
+const LOOKS = {
+  home: { exposure: 1.1, film: 1, bloom: 0.5, threshold: 1, knee: 0.6, shade: 0.9, blur: 0.5, grain: 0.022, vignette: 0.28 },
+  solar: { exposure: 1.1, film: 1, bloom: 0.45, threshold: 0.9, knee: 0.5, grain: 0.014, vignette: 0.16 },
+  galaxy: { exposure: 1.1, film: 1, bloom: 0.45, threshold: 0.9, knee: 0.5, grain: 0.014, vignette: 0.16 },
+  cosmos: { exposure: 1.1, film: 1, bloom: 0.45, threshold: 0.9, knee: 0.5, grain: 0.014, vignette: 0.16 },
+  // The worlds of light are painted, not lit: their colours are shown as they were chosen.
+  angels: { exposure: 1, film: 0, bloom: 0, grain: 0, vignette: 0 },
+  paramdham: { exposure: 1, film: 0, bloom: 0, grain: 0, vignette: 0 },
+};
+
 // ---------------------------------------------------------------- The stage
 
 export class MeditationStage extends Stage {
@@ -302,9 +318,15 @@ export class MeditationStage extends Stage {
     this._apply();
   }
 
+  /** With the shadows go the film's shade in the corners and its soft focus, and at the second step nearly half of the pixels. */
+  _easeFilm() {
+    if (!this._film || !this._eased) return;
+    this._film.setQuality(this._eased < 2 ? { shade: false, soft: false } : { shade: false, soft: false, samples: 0, scale: 0.75 });
+  }
+
   /**
-   * The house's shadows are the costliest thing in the film. A device that cannot keep up while they
-   * are on show does without them: first the lamp's, then the Moon's.
+   * The house is the costliest thing in the film to draw. A device that cannot keep up while it is
+   * on show does without some of it: first the lamp's shadows, then the Moon's (see also `_easeFilm`).
    */
   _pace(dt) {
     if (!this._gfx || this._scene !== 'home' || this._eased >= 2 || dt > 0.25) return;
@@ -318,6 +340,7 @@ export class MeditationStage extends Stage {
     this._slow = 0;
     this._eased += 1;
     this._home.ease(this._eased);
+    this._easeFilm();
     this._shadowStamp += 1;
   }
 
@@ -345,6 +368,8 @@ export class MeditationStage extends Stage {
     this._soul.group.traverse(part => {
       if (part.material) part.material.depthTest = name !== 'home';
     });
+    // Where the film adds the glow of bright things itself, the painted glow around the soul is drawn in.
+    this._soul.halo.material.uniforms.falloff.value = LOOKS[name].bloom > 0 ? 3.2 : 1.7;
     for (const [key, { set, extras }] of Object.entries(this._sets)) {
       set.visible = key === name;
       for (const extra of extras) extra.visible = key === name;
@@ -370,7 +395,11 @@ export class MeditationStage extends Stage {
       toneMapping: renderer.toneMapping, exposure: renderer.toneMappingExposure,
       shadows: renderer.shadowMap.enabled, type: renderer.shadowMap.type, auto: renderer.shadowMap.autoUpdate, sky: sky.visible,
     };
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // The picture is developed like film (meditationFilm.js). A graphics card that cannot do that
+    // gets the renderer's own, plainer, version of the same tone curve.
+    this._film = Film.supported(renderer) ? new Film(renderer) : null;
+    this._easeFilm();
+    renderer.toneMapping = this._film ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -399,8 +428,26 @@ export class MeditationStage extends Stage {
     view.scene.environment = null;
     this._environment.dispose();
     this._home.dispose();
+    this._earth.dispose();
+    this._film?.dispose();
+    this._film = null;
     this._gone = true;
     this._gfx = null;
+  }
+
+  /** Photograph the scene: called by the view in place of its own plain drawing. */
+  draw(view) {
+    if (!this._film) return false;
+    const look = { ...PLAIN_LOOK, ...LOOKS[this._scene] };
+    if (this._scene === 'home') {
+      // The house is resized as the film goes, and its measurements with it.
+      const size = this._sets.home.set.scale.x;
+      look.shadeRadius = 0.32 * size;
+      look.blur *= size;
+      look.focus = view.camera.position.distanceTo(view.lastFocusPoint);
+    }
+    this._film.render(view.scene, view.camera, look, this._clock);
+    return true;
   }
 
   frame(camera) {
@@ -464,12 +511,13 @@ export class MeditationStage extends Stage {
 
   _buildSolar() {
     const solar = this._addSet('solar');
-    const sun = this.addSun(SUN.radius);
+    // A tight corona: the film adds the glare of the Sun itself.
+    const sun = this.addSun(SUN.radius, { coronaScale: 2.2 });
     solar.add(sun.root);
     this._orbitMaterial = new THREE.MeshBasicMaterial({ color: 0x8f98b8, transparent: true, opacity: 0, depthWrite: false });
     this._spinning = [];
     for (const body of PLANETS) {
-      const node = this.addBody(new BodyNode(body), solar);
+      const node = this.addBody(body.id === 'earth' ? new RealEarth() : new BodyNode(body), solar);
       const x = PLANET_SIDE[body.id], z = Math.sqrt(body.orbitRadius ** 2 - x * x);
       node.root.position.set(x, 0, body.id === 'earth' ? -z : z);
       this._spinning.push(node);
@@ -689,7 +737,9 @@ export class MeditationStage extends Stage {
     }
     // The sky behind it all: our own stars and Milky Way until the galaxy is left, then only far galaxies.
     const near = this._scene === 'home' || this._scene === 'solar';
-    this._sky.set({ band: near ? 1 : 0, stars: near ? 1 : 0, twinkle: this._scene === 'home' ? 1 : 0 });
+    // Beside the sunlit Earth and the Sun the eye is dazzled, and the Milky Way is faint.
+    const band = !near ? 0 : this._scene === 'solar' ? 0.5 : 1;
+    this._sky.set({ band, stars: near ? 1 : 0, twinkle: this._scene === 'home' ? 1 : 0 });
     this._farSky.visible = this._scene === 'galaxy' || this._scene === 'cosmos';
     // The picture fades in at the very start.
     const opening = 1 - ramp(time, 0.2, 2.6);
@@ -721,7 +771,8 @@ export class MeditationStage extends Stage {
   _showFigure({ eyes, aura, column }) {
     this._figure?.setEyes(eyes);
     this._aura.visible = aura > 0.01;
-    setGlow(this._aura, 0.4 * aura);
+    // Gentler under the film, which makes bright things glow by itself.
+    setGlow(this._aura, (this._film ? 0.24 : 0.4) * aura);
     this._column.visible = column > 0.01;
     setGlow(this._column, 0.5 * column);
   }
@@ -755,7 +806,7 @@ export class MeditationStage extends Stage {
     this._place('home', 1, [x, y, z]);
     this._camera(yaw, pitch, distance);
     this._showFigure({ eyes: ramp(tau, 14.5, 17.5), aura: 0.75, column: 0 });
-    this._showSoul([FOREHEAD[0] - x, FOREHEAD[1] - y, FOREHEAD[2] - z], 0.38 * (1 - 0.35 * ramp(tau, 16, 30)));
+    this._showSoul([FOREHEAD[0] - x, FOREHEAD[1] - y, FOREHEAD[2] - z], 0.38 * (1 - 0.5 * ramp(tau, 13, 26)));
     this._home.setLamp(1);
     this._lightSoul(FOREHEAD, 0.05);
   }
@@ -878,7 +929,8 @@ export class MeditationStage extends Stage {
 
     if (this._scene === 'solar') {
       for (const node of this._spinning) node.spinAngle = t * (node.body.id === 'earth' ? 0.05 : 0.12);
-      this._earth.cloudAngle = t * 0.015;
+      // The weather turns with the ground, and drifts a little.
+      this._earth.cloudAngle = t * 0.004;
       this.sun.globe.rotation.y = t * 0.05;
     } else if (this._scene === 'galaxy') {
       this._galaxy.spin.rotation.y = t * 0.02;

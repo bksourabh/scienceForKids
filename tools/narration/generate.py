@@ -10,7 +10,8 @@ The voice is Kokoro (https://huggingface.co/hexgrad/Kokoro-82M, Apache 2.0), whi
 computer; nothing is sent anywhere. Set-up is in README.md beside this file.
 
 Clips are written to docs/narration/<name>.m4a. The website plays them from there and the iPhone
-app bundles the same folder.
+app bundles the same folder. The meditation in Hindi, which only the website has, is written to
+docs/narration-hi/ instead (collect.mjs names the folder).
 """
 import argparse
 import json
@@ -23,9 +24,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-OUT = ROOT / "docs" / "narration"
+DOCS = ROOT / "docs"
+#: Where a clip goes unless collect.mjs gives it a `folder` of its own.
+FOLDER = "narration"
 SETTINGS = HERE / "settings.json"
 RATE = 24000
+#: Kokoro's letter for the language being spoken: American English.
+LANGUAGE = "a"
 
 # How the recording is made. Changing any of these records every clip again.
 VOICE = "am_michael"
@@ -44,6 +49,10 @@ WORDING = 2
 #: changes from the above. Changing a style records only its own clips again.
 STYLES = {
     "calm": {"voice": "af_heart", "speed": 0.8},   # the guided meditation
+    # The guided meditation in Hindi (website only). `language` is Kokoro's letter for Hindi; bump
+    # `wording` after changing HINDI_REPLACE or HINDI_SAY so that these clips are recorded again.
+    # `gain` is lower because this voice comes out louder than the English one.
+    "calm-hi": {"voice": "hf_beta", "speed": 0.75, "gain": 1.0, "language": "h", "wording": 1},
 }
 #: A line of the meditation should end at least this long (seconds) before the next one starts.
 BREATH = 1.0
@@ -74,8 +83,39 @@ SAY = {
 }
 
 
-def spoken(line: str) -> str:
+#: Hindi, written form → what the voice should read. The voice's reader knows Latin punctuation only:
+#: without this it runs sentences together, because it drops the danda.
+HINDI_REPLACE = [
+    (r"\s*।", "."),
+    (r"\s*…\s*", ", "),
+    (r"[\"“”]", ""),
+]
+
+#: Hindi words the voice gets wrong, respelt in Devanagari so that it says them properly. Its reader
+#: (espeak-ng) makes other slips that the voice has learnt to say correctly all the same, so respell
+#: only what is heard wrong: listen, or transcribe the clip with a speech recogniser, before adding here.
+HINDI_SAY = {
+    "आत्माएँ": "आत्मायें",                    # was said "aatmaai"
+    "आकाशगंगाओं": "आकाश गंगाओ",             # the long word lost its middle, or its ending
+    "बिंदु": "बिन्दु",                        # was said with long vowels, "beendoo"
+    "मैं शांत हूँ": "मैं शान्त हूँ",              # here alone the n was lost, "shaat"
+    "शांत और स्थिर": "शांत और स्थीर",         # at the end of the line it was said "sther"
+    # In this one line the long i of both words came out as a or e ("naache", "nele").
+    "मेरे नीचे एक सुंदर नीले": "मेरे न्यीचे एक सुन्दर न्यीले",
+    "ओम् शांति": "ओम, शान्ति",                # alone, the last word came out as "shaatri"
+}
+
+
+def spoken(line: str, language: str = LANGUAGE) -> str:
     """One line of text as it is given to the voice."""
+    if language == "h":
+        for pattern, replacement in HINDI_REPLACE:
+            line = re.sub(pattern, replacement, line)
+        for word, respelt in HINDI_SAY.items():
+            line = line.replace(word, respelt)
+        if line and line[-1] not in ".!?":
+            line += "."
+        return line
     for pattern, replacement in REPLACE:
         line = re.sub(pattern, replacement, line)
     for word, sounds in SAY.items():
@@ -91,7 +131,17 @@ def load_clips():
     return json.loads(listing.stdout)
 
 
-def make_pipeline():
+def language_of(clip) -> str:
+    return STYLES.get(clip.get("style"), {}).get("language", LANGUAGE)
+
+
+def path_of(clip) -> Path:
+    """Where a clip is kept."""
+    return DOCS / clip.get("folder", FOLDER) / f"{clip['name']}.m4a"
+
+
+def make_pipelines():
+    """The voice for each language, loaded when it is first asked for: call the result with Kokoro's letter."""
     # espeak-ng, used for words outside the dictionary, cannot read its data from a long path.
     import misaki.espeak  # noqa: F401  (sets its own data path first)
     from phonemizer.backend.espeak.wrapper import EspeakWrapper
@@ -99,7 +149,15 @@ def make_pipeline():
     if data:
         EspeakWrapper.set_data_path(data)
     from kokoro import KPipeline
-    return KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    loaded = {}
+
+    def pipeline(language=LANGUAGE):
+        if language not in loaded:
+            # The languages share one model; only the reading of the text differs.
+            model = next(iter(loaded.values())).model if loaded else True
+            loaded[language] = KPipeline(lang_code=language, repo_id="hexgrad/Kokoro-82M", model=model)
+        return loaded[language]
+    return pipeline
 
 
 def list_words(pipeline, clips):
@@ -119,23 +177,25 @@ def list_words(pipeline, clips):
         print(f"{rating}\t{word}\t{sounds}")
 
 
-def speak(pipeline, text, style=None):
+def speak(pipelines, text, style=None):
     how = STYLES.get(style, {})
-    voice, speed = how.get("voice", VOICE), how.get("speed", SPEED)
+    voice, speed, language = how.get("voice", VOICE), how.get("speed", SPEED), how.get("language", LANGUAGE)
+    gain = how.get("gain", GAIN)
+    pipeline = pipelines(language)
     import numpy as np
     quiet = lambda seconds: np.zeros(int(RATE * seconds), dtype=np.float32)
     parts = [quiet(LEAD)]
     lines = text.split("\n")
     for index, line in enumerate(lines):
         said = np.concatenate([np.asarray(result.audio, dtype=np.float32)
-                               for result in pipeline(spoken(line), voice=voice, speed=speed, split_pattern=None)])
+                               for result in pipeline(spoken(line, language), voice=voice, speed=speed, split_pattern=None)])
         heard = np.nonzero(np.abs(said) > QUIET)[0]
         if len(heard):
             margin = int(RATE * MARGIN)
             said = said[max(heard[0] - margin, 0):heard[-1] + margin]
         parts.append(said)
         parts.append(quiet(TAIL if index == len(lines) - 1 else GAP))
-    audio = np.concatenate(parts) * GAIN
+    audio = np.concatenate(parts) * gain
     # Round off the few loudest peaks instead of cutting them flat.
     knee, top = 0.75, 0.98
     loud = np.abs(audio) > knee
@@ -155,7 +215,7 @@ def check_timing(clips):
     for clip in clips:
         if "room" not in clip:
             continue
-        target = OUT / f"{clip['name']}.m4a"
+        target = path_of(clip)
         if not target.exists():
             print(f"  not recorded yet: {clip['text']}")
             late += 1
@@ -181,13 +241,16 @@ def main():
         return check_timing(clips)
     if args.only:
         clips = [clip for clip in clips if args.only.lower() in clip["text"].lower()]
-    pipeline = make_pipeline()
+    pipelines = make_pipelines()
     if args.words:
-        list_words(pipeline, clips)
+        # Only the English reader has a dictionary to check against.
+        list_words(pipelines(), [clip for clip in clips if language_of(clip) == LANGUAGE])
         return
 
     import soundfile
-    OUT.mkdir(parents=True, exist_ok=True)
+    folders = sorted({FOLDER} | {clip.get("folder", FOLDER) for clip in clips})
+    for folder in folders:
+        (DOCS / folder).mkdir(parents=True, exist_ok=True)
     settings = {"voice": VOICE, "speed": SPEED, "bitrate": BITRATE, "gain": GAIN, "pauses": [LEAD, GAP, TAIL],
                 "trim": [QUIET, MARGIN], "wording": WORDING}
     previous = json.loads(SETTINGS.read_text()) if SETTINGS.exists() else {}
@@ -198,10 +261,10 @@ def main():
 
     made = 0
     for index, clip in enumerate(clips):
-        target = OUT / f"{clip['name']}.m4a"
+        target = path_of(clip)
         if target.exists() and not everything and not args.only and clip.get("style") not in restyled:
             continue
-        audio = speak(pipeline, clip["text"], clip.get("style"))
+        audio = speak(pipelines, clip["text"], clip.get("style"))
         with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
             soundfile.write(wav.name, audio, RATE, subtype="PCM_16")
             subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", str(BITRATE), "-q", "127", wav.name, str(target)],
@@ -210,13 +273,17 @@ def main():
         print(f"[{index + 1}/{len(clips)}] {clip['name']}  {len(audio) / RATE:5.1f} s  {clip['where']}", flush=True)
 
     if not args.only:
-        wanted = {f"{clip['name']}.m4a" for clip in clips}
-        for stale in sorted(path for path in OUT.glob("*.m4a") if path.name not in wanted):
-            stale.unlink()
-            print(f"removed {stale.name}: its text is no longer used")
-        SETTINGS.write_text(json.dumps({**settings, "styles": STYLES}, indent=2) + "\n")
-    total = sum(path.stat().st_size for path in OUT.glob("*.m4a"))
-    print(f"{made} recorded, {len(list(OUT.glob('*.m4a')))} clips in {OUT.relative_to(ROOT)}, {total / 1e6:.1f} MB")
+        # Each folder is tidied by itself: a clip is only ever removed from the folder it was made for.
+        wanted = {path_of(clip) for clip in clips}
+        for folder in folders:
+            for stale in sorted(path for path in (DOCS / folder).glob("*.m4a") if path not in wanted):
+                stale.unlink()
+                print(f"removed {stale.relative_to(DOCS)}: its text is no longer used")
+        SETTINGS.write_text(json.dumps({**settings, "styles": STYLES}, indent=2, ensure_ascii=False) + "\n")
+    print(f"{made} recorded")
+    for folder in folders:
+        kept = list((DOCS / folder).glob("*.m4a"))
+        print(f"{len(kept)} clips in docs/{folder}, {sum(path.stat().st_size for path in kept) / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

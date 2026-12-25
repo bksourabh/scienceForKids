@@ -1,2 +1,5 @@
 numpy>=2.0
 pillow>=11.0
+scipy>=1.14
+trimesh>=4.4
+embreex>=2.17

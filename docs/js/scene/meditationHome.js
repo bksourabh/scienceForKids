@@ -1,9 +1,12 @@
 // The meditator's house at night, for the guided meditation (web only).
 //
 // Unlike the rest of the site, which paints every surface itself, this set is built to be lit:
-// plaster, wood, cloth and roof tiles with painted textures, a lamp and the Moon that cast shadows,
-// and a little of the night sky's light from all sides. The stage switches the renderer over to
-// this kind of lighting while the meditation is open (see `MeditationStage.attach`).
+// plaster, wood, cloth and roof tiles, a lamp and the Moon that cast shadows, and a little of the
+// night sky's light from all sides. The stage switches the renderer over to this kind of lighting
+// while the meditation is open (see `MeditationStage.attach`).
+//
+// Every surface is first painted here, so the house can be shown at once; photographed surfaces
+// from docs/home (see tools/house) take their place as they arrive (see `dress` in `buildHome`).
 //
 // One unit is about 1.25 metres: the figure was drawn at that size before the house was rebuilt.
 import * as THREE from 'three';
@@ -373,6 +376,38 @@ function pitchedRoof(length, run, rise, tiles, timber, thick = 0.06) {
   return roof;
 }
 
+// ---------------------------------------------------------------- Photographed surfaces
+
+const SCANS = new URL('../../home/', import.meta.url).href;
+
+/** Phones and tablets are given the pictures at half size: they have less memory to spare. */
+const SMALL = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+/**
+ * The pictures of one photographed surface from docs/home (made by tools/house): what it looks like
+ * ('colour'), its fine relief ('normal'), and how shaded, rough and metallic it is ('arm').
+ */
+function scanned(name, kinds) {
+  const loader = new THREE.ImageLoader();
+  return Promise.all(kinds.map(kind => new Promise((resolve, reject) => {
+    loader.load(`${SCANS}${name}-${kind}.webp`, image => {
+      let source = image;
+      if (SMALL && image.width > 256) {
+        source = document.createElement('canvas');
+        source.width = image.width / 2;
+        source.height = image.height / 2;
+        source.getContext('2d').drawImage(image, 0, 0, source.width, source.height);
+      }
+      const texture = new THREE.Texture(source);
+      texture.needsUpdate = true;
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.anisotropy = 8;
+      if (kind === 'colour') texture.colorSpace = THREE.SRGBColorSpace;
+      resolve(texture);
+    }, undefined, reject);
+  })));
+}
+
 // ---------------------------------------------------------------- The set
 
 /**
@@ -413,6 +448,60 @@ export function buildHome(stage, home) {
   const leaves = solid({ color: srgb(0.07, 0.17, 0.075), roughness: 1 });
   const bark = solid({ color: srgb(0.17, 0.12, 0.085), roughness: 1 });
   const glass = new THREE.MeshPhysicalMaterial({ color: srgb(0.7, 0.8, 0.9), roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false });
+
+  // The painted textures above are what is seen first. As each photographed surface arrives it takes
+  // the place of the painted one, on every material that wears it.
+  const held = { gone: false, scans: new Map() };
+  /**
+   * Dress materials in a photographed surface. `repeat` is how many times its picture is laid across
+   * one tile of a block (see `slab`), `tint` colours it, `relief` is the strength of its fine bumps
+   * and `rough` scales how matt it is.
+   */
+  const dress = (materials, name, { kinds = ['colour', 'normal', 'arm'], repeat = 1, tint = null, relief = 1, rough = 1 } = {}) => {
+    const key = `${name} ${kinds}`;
+    if (!held.scans.has(key)) held.scans.set(key, scanned(name, kinds));
+    held.scans.get(key).then(loaded => {
+      if (held.gone) {
+        loaded.forEach(picture => picture.dispose());
+        return;
+      }
+      // Each wearer lays the same pictures at its own size.
+      const pictures = loaded.map(picture => {
+        const copy = picture.clone();
+        copy.repeat.set(repeat, repeat);
+        return copy;
+      });
+      for (const picture of [...loaded, ...pictures]) if (!textures.includes(picture)) textures.push(picture);
+      for (const material of [materials].flat()) {
+        kinds.forEach((kind, index) => {
+          const picture = pictures[index];
+          if (kind === 'colour') {
+            material.map = picture;
+            if (tint) material.color.copy(tint);
+          } else if (kind === 'normal') {
+            material.bumpMap = null;
+            material.normalMap = picture;
+            material.normalScale.set(relief, relief);
+          } else {
+            material.roughnessMap = picture;
+            material.roughness = rough;
+            material.aoMap = picture;
+          }
+        });
+        material.needsUpdate = true;
+      }
+    }).catch(error => console.warn(`The house's ${name} surface could not be loaded`, error));
+  };
+  dress(floorWood, 'floor', { rough: 0.8 });
+  dress(deckWood, 'deck');
+  dress(darkWood, 'wood', { tint: srgb(0.72, 0.6, 0.5), rough: 0.9 });
+  dress([wallPaint, ceilingPaint], 'wall', { tint: srgb(1, 0.95, 0.86), relief: 0.8 });
+  dress(outsidePaint, 'outside', { tint: srgb(1, 0.97, 0.92) });
+  dress(tiles, 'roof', { repeat: 0.62 });
+  dress(stone, 'stone', { tint: srgb(0.75, 0.74, 0.72) });
+  dress(grass, 'grass', { tint: srgb(0.62, 0.78, 0.5) });
+  // Bushes and the crowns of trees are leafy all over.
+  dress(leaves, 'grass', { repeat: 3, tint: srgb(0.34, 0.6, 0.3), relief: 2.2 });
 
   const add = (mesh, x, y, z) => {
     home.add(at(mesh, x, y, z));
@@ -506,16 +595,24 @@ export function buildHome(stage, home) {
   add(slab(broad + 0.2, 0.03, 0.09, darkWood, 0.6), middle, win.sill - 0.03, -1.42);
   add(new THREE.Mesh(new THREE.PlaneGeometry(broad, tall), glass), middle, win.sill + tall / 2, -1.5);
   const sheer = solid({ color: srgb(0.95, 0.93, 0.88), roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: 0.93, bumpMap: cloth, bumpScale: 0.4 });
+  dress(sheer, 'linen', { kinds: ['normal'], repeat: 3, relief: 0.8 });
   const rod = lit(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, broad + 0.6, 10), brass));
   rod.rotation.z = Math.PI / 2;
   add(rod, middle, win.head + 0.13, -1.4);
   for (const side of [-1, 1]) add(lit(new THREE.Mesh(curtain(0.3, tall + 0.32, 3), sheer)), middle + side * (broad / 2 + 0.1), win.sill + tall / 2 - 0.03, -1.4);
 
   // ---- In the room: a rug and a cushion, a lamp, a shelf and a bench, and a plant
-  const carpet = lit(new THREE.Mesh(new THREE.CircleGeometry(0.78, 72), solid({ map: one(rug(random)), roughness: 1, bumpMap: cloth, bumpScale: 0.5 })), false);
+  const pile = solid({ map: one(rug(random)), roughness: 1, bumpMap: cloth, bumpScale: 0.5 });
+  dress(pile, 'carpet', { kinds: ['normal', 'arm'], repeat: 5, relief: 1.4 });
+  const carpet = lit(new THREE.Mesh(new THREE.CircleGeometry(0.78, 72), pile), false);
   carpet.rotation.x = -Math.PI / 2;
   add(carpet, 0, 0.005, 0.05);
-  const indigo = solid({ color: srgb(0.2, 0.2, 0.46), roughness: 0.95, bumpMap: cloth, bumpScale: 0.6 });
+  // Velvet: it catches the light at its edges.
+  const indigo = new THREE.MeshPhysicalMaterial({
+    color: srgb(0.17, 0.17, 0.42), roughness: 0.95, bumpMap: cloth, bumpScale: 0.6,
+    sheen: 0.7, sheenRoughness: 0.5, sheenColor: srgb(0.36, 0.4, 0.8),
+  });
+  dress(indigo, 'velvet', { kinds: ['normal'], repeat: 6, relief: 0.6 });
   add(turned([[0, 0], [0.4, 0], [0.445, 0.012], [0.46, 0.032], [0.445, 0.052], [0.4, CUSHION_TOP], [0.2, CUSHION_TOP + 0.004], [0, CUSHION_TOP + 0.005]], indigo, 56), 0, 0.006, 0);
   const piping = lit(new THREE.Mesh(new THREE.TorusGeometry(0.459, 0.006, 8, 72), solid({ color: srgb(0.78, 0.6, 0.3), roughness: 0.7 })));
   piping.rotation.x = Math.PI / 2;
@@ -624,6 +721,8 @@ export function buildHome(stage, home) {
     solid({ map: tiles.map, bumpMap: tiles.bumpMap, bumpScale: 5, roughness: 0.85, color: srgb(...tint) }));
   const paints = [[1, 0.97, 0.9], [0.84, 0.88, 0.94], [0.98, 0.84, 0.72]].map(tint =>
     solid({ map: outsidePaint.map, bumpMap: outsidePaint.bumpMap, bumpScale: 1.2, roughness: 0.95, color: srgb(...tint) }));
+  dress(roofs, 'roof', { repeat: 0.62 });
+  dress(paints, 'outside');
   const frame = solid({ color: srgb(0.2, 0.13, 0.09), roughness: 0.7 });
   const brick = solid({ color: srgb(0.36, 0.2, 0.15), roughness: 0.95 });
   const neighbour = (x, z, turn) => {
@@ -817,7 +916,10 @@ export function buildHome(stage, home) {
     },
     /** How strongly the haze of the lower air shows (0 once the soul is above it). */
     setHaze(strength) { haze.material.uniforms.strength.value = strength; },
-    dispose() { textures.forEach(texture => texture.dispose()); },
+    dispose() {
+      held.gone = true;
+      textures.forEach(texture => texture.dispose());
+    },
   };
 }
 

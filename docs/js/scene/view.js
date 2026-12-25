@@ -194,7 +194,8 @@ export class StageView {
     this.stage.frame(this.camera);
     if (this.onTick) this.onTick(dt);
 
-    this.gfx.renderer.render(this.scene, this.camera);
+    // A stage may photograph itself (the meditation develops its picture like film).
+    if (!this.stage.draw?.(this)) this.gfx.renderer.render(this.scene, this.camera);
     this._layoutLabels();
   }
 

@@ -161,14 +161,31 @@ export function chapterAt(time) {
 /** How long a line stays on screen: about as long as it takes to say, and a moment more. */
 export const captionLength = text => 2.5 + text.length * 0.085;
 
+const spoken = new Map();
+/**
+ * A chapter's lines as [{ at, text }]: in English, or in the words of another language
+ * (see meditation.hi.js), where a line keeps the English line's second unless it gives its own.
+ */
+export function linesOf(chapter, words = null) {
+  const other = words?.chapters?.[chapter.id]?.lines;
+  if (!other) return chapter.lines;
+  if (!spoken.has(other)) {
+    spoken.set(other, chapter.lines.map((line, index) => {
+      const said = other[index];
+      return typeof said === 'string' ? { at: line.at, text: said } : { at: line.at, ...said };
+    }));
+  }
+  return spoken.get(other);
+}
+
 /**
  * The line being spoken (or just spoken) at a moment of the film, as { chapter, index, line, start },
- * or null in the quiet between lines.
+ * or null in the quiet between lines. `words` chooses another language's lines.
  */
-export function lineAt(time) {
-  const chapter = chapterAt(time);
-  for (let index = chapter.lines.length - 1; index >= 0; index--) {
-    const line = chapter.lines[index], start = chapter.start + line.at;
+export function lineAt(time, words = null) {
+  const chapter = chapterAt(time), lines = linesOf(chapter, words);
+  for (let index = lines.length - 1; index >= 0; index--) {
+    const line = lines[index], start = chapter.start + line.at;
     if (time < start) continue;
     return time < start + captionLength(line.text) ? { chapter, index, line, start } : null;
   }

@@ -17,6 +17,10 @@ released as **CC0** (public domain) in September 2020:
 `fetch.py` downloads only the files that are used (about 25 MB) into `tools/figure/.cache/`, and stops
 if one of them does not say it is CC0.
 
+Nothing else is added from outside. The fine grain of the skin and the weave of the cloth are small
+repeating pictures that `textures.py` works out itself, and the shading in the creases is measured
+from the figure's own shape.
+
 ## Set-up (once)
 
 Needs Python 3.10 or newer.
@@ -25,6 +29,9 @@ Needs Python 3.10 or newer.
 python3 -m venv tools/figure/.venv
 tools/figure/.venv/bin/pip install -r tools/figure/requirements.txt
 ```
+
+Besides numpy and Pillow this installs scipy (for smoothing the mesh), and trimesh with embreex (for
+casting the rays that measure the shading). They are used only here, never by the website.
 
 ## Use
 
@@ -36,21 +43,36 @@ tools/figure/.venv/bin/python tools/figure/build.py --quick   # the mesh only; t
 - `build.py` holds the choices at the top: the shape of the body and face, which skin, hair, eyebrows and
   clothes are used, and `POSE`, which says where the ankles, knees and hands go. It shapes the base mesh,
   poses it with the skeleton, fits the hair and clothes to it, and writes the files below.
-  `FIGURE_HAIR=short04 … build.py` tries another hair style of the pack without editing the file.
-- `mh.py` reads MakeHuman's files and does the geometry: targets, proxies, skinning.
+  `FIGURE_HAIR=short04 … build.py` tries another hair style of the pack without editing the file,
+  `FIGURE_CLOTHES=…` other clothes, and `FIGURE_OUT=/some/folder` writes somewhere other than
+  `docs/models/`, to look at a change before the website gets it.
+- `mh.py` reads MakeHuman's files and does the geometry: targets, proxies, skinning, and the
+  smoothing that divides every face of the mesh in four (Catmull-Clark).
+- `bake.py` measures, for each vertex, how much of the sky it can see (creases, nostrils and the
+  cloth under the arms are darker), how thin the flesh is there (ears and fingers let light through)
+  and how far it lies under the hair.
 - `textures.py` turns the pack's pictures into the site's: the skin is made a medium brown and the
-  clothes plain white, keeping the folds of the cloth.
+  clothes plain white, keeping the folds of the cloth. It also makes the two repeating pictures.
+
+The steps, in order: shape the base mesh; pose the skeleton (eyes closed and open, breathed in and
+out); fit hair and clothes; take the turned-down collar off the shirt, so that it is worn as a short
+kurta, and let the cloth out a little; smooth body, clothes and eyes; press the legs a little way
+into the seat (`SINK`); measure the shading; write the files.
 
 ## What is written
 
 | File in `docs/models/` | What |
 | --- | --- |
-| `meditator.json` | The list of meshes, where each one's numbers are in the binary file, and a few measurements (the point between the eyebrows, the height of the crown, the size). |
-| `meditator.bin` | Positions, normals, texture coordinates and triangles of six meshes (body, clothes, hair, eyebrows, eyelashes, eyes), and two morphs: `open` (the eyes) and `breath`. |
-| `meditator-*.webp` | Textures: skin, cloth and its normal map, hair, eyebrows, eyelashes, eyes. |
+| `meditator.json` | The list of meshes, where each one's numbers are in the binary file, and a few measurements (the point between the eyebrows, the tip of the nose, the height of the crown, the middle of the hips, the size, how far the legs sink into the seat). |
+| `meditator.bin` | Positions, normals, texture coordinates and triangles of seven meshes (body, clothes, hair, eyebrows, eyelashes, eyes, and the clear surface of the eyes), the measured shading of body, clothes, hair and eyes (`tone`: four numbers a vertex), and two morphs: `open` (the eyes) and `breath`. |
+| `meditator-*.webp` | Textures: skin and its fine grain, cloth with its normal map and its weave, hair, eyebrows, eyelashes, eyes. |
 
-The figure is in metres, sits on y = 0, faces +Z, and its origin is on the floor straight below the
-middle of the head. It is stored with the eyes closed; the `open` morph opens them.
+The figure is in metres, sits on y = 0, faces +Z, and its origin is on the seat straight below the
+middle of the head. The seat is taken to be soft: where the legs rest on it they go a little below
+y = 0 (at most `sink`, 12 mm). It is stored with the eyes closed; the `open` morph opens them.
+
+The file's layout and the loader go together (`"version": 2`): after changing what `build.py` writes,
+change `docs/js/scene/meditationFigure.js` to match, and put both on the website at the same time.
 
 ## Looking at it
 

@@ -17,6 +17,13 @@
     "calm": {
       "voice": "af_heart",
       "speed": 0.8
+    },
+    "calm-hi": {
+      "voice": "hf_beta",
+      "speed": 0.75,
+      "gain": 1.0,
+      "language": "h",
+      "wording": 1
     }
   }
 }

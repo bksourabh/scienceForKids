@@ -256,3 +256,73 @@ def vertex_normals(points, triangles):
         np.add.at(normals, triangles[:, k], face)
     length = np.linalg.norm(normals, axis=1, keepdims=True)
     return normals / np.where(length > 1e-12, length, 1)
+
+
+# ---------------------------------------------------------------- Subdivision
+
+def catmull_clark(faces, count, uv_count):
+    """One round of Catmull-Clark subdivision of faces given as lists of (vertex, uv) pairs.
+
+    Returns (P, T, quads): `P` (sparse, new points × old points) and `T` (the same for the texture
+    coordinates) turn the old arrays into the new ones, so every pose of a mesh is subdivided alike;
+    `quads` is an n×4×2 array of (vertex, uv) pairs. Points move as the rules say (open edges keep
+    their line); texture coordinates are simply split, so seams stay where they are.
+    """
+    from scipy import sparse
+    F = len(faces)
+    sizes = np.array([len(face) for face in faces])
+    face_of = np.repeat(np.arange(F), sizes)                      # per corner
+    v = np.array([c[0] for face in faces for c in face])
+    t = np.array([max(c[1], 0) for face in faces for c in face])
+    first = np.concatenate([[0], np.cumsum(sizes)[:-1]])
+    position = np.arange(len(v)) - first[face_of]
+    following = first[face_of] + (position + 1) % sizes[face_of]   # the next corner round the face
+    previous = first[face_of] + (position - 1) % sizes[face_of]
+
+    # Edges of the mesh, and of the texture map.
+    pairs = np.sort(np.stack([v, v[following]], axis=1), axis=1)
+    edges, edge_of, uses = np.unique(pairs, axis=0, return_inverse=True, return_counts=True)
+    edge_of = edge_of.reshape(-1)
+    E = len(edges)
+    uv_pairs = np.sort(np.stack([t, t[following]], axis=1), axis=1)
+    uv_edges, uv_edge_of = np.unique(uv_pairs, axis=0, return_inverse=True)
+    uv_edge_of = uv_edge_of.reshape(-1)
+
+    ones = np.ones(len(v))
+    face_points = sparse.csr_matrix((1.0 / sizes[face_of], (face_of, v)), shape=(F, count))
+    edge_ends = sparse.csr_matrix((np.full(2 * E, 0.5), (np.repeat(np.arange(E), 2), edges.reshape(-1))), shape=(E, count))
+    edge_faces = sparse.csr_matrix((ones, (edge_of, face_of)), shape=(E, F))
+    inner = uses == 2
+    keep = sparse.diags(inner.astype(float))
+    edge_points = sparse.diags(np.where(inner, 0.5, 1.0)) @ edge_ends + keep @ (0.25 * edge_faces @ face_points)
+
+    # Old points: inside the mesh by the usual rule, along an open edge by the rule for curves.
+    open_ends = np.zeros(count)
+    np.add.at(open_ends, edges[~inner].reshape(-1), 1)
+    valence = np.zeros(count)
+    np.add.at(valence, edges.reshape(-1), 1)
+    used = valence > 0
+    inside = used & (open_ends == 0)
+    along = used & (open_ends == 2)
+    n = np.maximum(valence, 1)
+    vertex_faces = sparse.csr_matrix((ones, (v, face_of)), shape=(count, F))
+    neighbours = sparse.csr_matrix((np.ones(2 * E), (np.concatenate([edges[:, 0], edges[:, 1]]), np.concatenate([edges[:, 1], edges[:, 0]]))), shape=(count, count))
+    q = sparse.diags(1.0 / n) @ vertex_faces @ face_points
+    r = 0.5 * sparse.identity(count) + 0.5 * sparse.diags(1.0 / n) @ neighbours
+    moved = sparse.diags(inside / n) @ (q + 2 * r + sparse.diags(n - 3.0))
+    open_edges = edges[~inner]
+    line = sparse.csr_matrix((np.ones(2 * len(open_edges)), (np.concatenate([open_edges[:, 0], open_edges[:, 1]]), np.concatenate([open_edges[:, 1], open_edges[:, 0]]))), shape=(count, count))
+    curved = sparse.diags(along.astype(float)) @ (0.75 * sparse.identity(count) + 0.125 * line)
+    still = sparse.diags((~inside & ~along).astype(float))
+    P = sparse.vstack([moved + curved + still, face_points, edge_points]).tocsr()
+
+    uv_face = sparse.csr_matrix((1.0 / sizes[face_of], (face_of, t)), shape=(F, uv_count))
+    uv_edge = sparse.csr_matrix((np.full(2 * len(uv_edges), 0.5), (np.repeat(np.arange(len(uv_edges)), 2), uv_edges.reshape(-1))), shape=(len(uv_edges), uv_count))
+    T = sparse.vstack([sparse.identity(uv_count), uv_face, uv_edge]).tocsr()
+
+    quads = np.zeros((len(v), 4, 2), dtype=int)
+    quads[:, 0] = np.stack([v, t], axis=1)
+    quads[:, 1] = np.stack([count + F + edge_of, uv_count + F + uv_edge_of], axis=1)
+    quads[:, 2] = np.stack([count + face_of, uv_count + face_of], axis=1)
+    quads[:, 3] = np.stack([count + F + edge_of[previous], uv_count + F + uv_edge_of[previous]], axis=1)
+    return P, T, quads

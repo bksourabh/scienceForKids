@@ -12,15 +12,81 @@ Nunito typeface — fonts/nunito-latin-wght-normal.woff2
   Copyright 2014 The Nunito Project Authors. SIL Open Font License 1.1 (see fonts/OFL.txt).
   https://github.com/googlefonts/nunito
 
-Planet, Moon, Sun and star-field textures — textures/
+Planet, Moon, Sun and star-field textures — textures/, earth/
   Solar System Scope, https://www.solarsystemscope.com/textures/
   Creative Commons Attribution 4.0 International (CC BY 4.0).
+  The maps in earth/ were resized, and three of them reduced to shades of grey.
+
+The meditation's night sky — space/milkyway.webp, milkyway-2k.webp, milkyway-band.webp, stars.bin
+  Deep Star Maps 2020, by Ernie Wright, NASA/Goddard Space Flight Center Scientific
+  Visualization Studio, from the Hipparcos-2, Tycho-2 and Gaia DR2 (ESA/Gaia/DPAC) catalogues.
+  Public domain. https://svs.gsfc.nasa.gov/4851
+  The maps were resized and their contrast changed; the stars were measured from the map of stars.
+
+The meditation's galaxy — space/galaxy.webp, galaxy-2k.webp
+  Messier 83 (eso0825a). Credit: ESO. https://www.eso.org/public/images/eso0825a/
+  Creative Commons Attribution 4.0 International (CC BY 4.0).
+  The foreground stars and the sky were removed, and the picture was cropped and resized.
+
+The meditation's far galaxies — space/galaxies.webp, far.webp, deepfield.webp
+  Photographs from ESA/Hubble (https://esahubble.org/images/<id>/) and ESO
+  (https://www.eso.org/public/images/<id>/), each under Creative Commons Attribution 4.0
+  International (CC BY 4.0). Each was cut out on black, resized, and gathered with the others.
+  Hubble Ultra Deep Field (heic0406a): NASA, ESA, and S. Beckwith (STScI) and the HUDF Team
+  Messier 51 (heic0506a): NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)
+  Messier 101 (heic0602a): European Space Agency & NASA. Acknowledgements: Project Investigators
+    for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii),
+    J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Image
+    processing: Davide De Martin (ESA/Hubble). CFHT image: Canada-France-Hawaii Telescope/
+    J.-C. Cuillandre/Coelum. NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF
+  Messier 74 (heic0719a): NASA, ESA, and The Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration
+  NGC 1300 (opo0501a): NASA, ESA, and The Hubble Heritage Team (STScI/AURA)
+  NGC 1309 (opo0607a): NASA, ESA, The Hubble Heritage Team (STScI/AURA) and A. Riess (STScI)
+  NGC 1672 (heic0706a): NASA, ESA
+  Messier 81 (heic0710a): NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment:
+    A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)
+  Messier 104, the Sombrero (opo0328a): NASA/ESA and The Hubble Heritage Team (STScI/AURA)
+  NGC 5866 (opo0624a): NASA, ESA, and The Hubble Heritage Team (STScI/AURA)
+  Messier 82 (heic0604a): NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment:
+    J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF)
+  The Antennae (heic0615a): NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble
+    Collaboration. Acknowledgement: B. Whitmore (Space Telescope Science Institute) and
+    James Long (ESA/Hubble)
+  Arp 273 (heic1107a): NASA, ESA and the Hubble Heritage Team (STScI/AURA)
+  NGC 4449 (heic0711a): NASA, ESA, A. Aloisi (STScI/ESA), and The Hubble Heritage
+    (STScI/AURA)-ESA/Hubble Collaboration
+  NGC 2841 (heic1104a): NASA, ESA and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration.
+    Acknowledgment: M. Crockett and S. Kaviraj (Oxford University, UK), R. O'Connell (University
+    of Virginia), B. Whitmore (STScI) and the WFC3 Scientific Oversight Committee
+  NGC 4414 (opo9925a): Hubble Heritage Team (AURA/STScI/NASA/ESA)
+  NGC 4921 (heic0901a): NASA, ESA and K. Cook (Lawrence Livermore National Laboratory, USA)
+  NGC 7049 (heic0905a): NASA, ESA and W. Harris (McMaster University, Ontario, Canada)
+  Hoag's Object (opo0221a): NASA/ESA and The Hubble Heritage Team (STScI/AURA)
+  Messier 60 and NGC 4647, Arp 116 (heic1213a): NASA, ESA
+  The Tadpole (heic0206a) and the Mice (heic0206b): NASA, Holland Ford (JHU), the ACS Science
+    Team and ESA
+  NGC 3314 (heic1208a): NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration,
+    and W. Keel (University of Alabama)
+  Messier 106 (heic1302a): NASA, ESA, the Hubble Heritage Team (STScI/AURA), and R. Gendler (for
+    the Hubble Heritage Team). Acknowledgment: J. GaBany
+  NGC 3370 (opo0324a): NASA/ESA, The Hubble Heritage Team and A. Riess (STScI)
+  NGC 2207 and IC 2163 (opo9941a): NASA/ESA and The Hubble Heritage Team (STScI)
+  Messier 66 (heic1006a): NASA, ESA and the Hubble Heritage (STScI/AURA)-ESA/Hubble
+    Collaboration. Acknowledgement: Davide De Martin and Robert Gendler
+  Stephan's Quintet (heic0910i): NASA, ESA and the Hubble SM4 ERO Team
+  NGC 1232 (eso9845d), NGC 1097 (eso0438d), NGC 4565 (eso0525a), Centaurus A (eso1221a) and
+    NGC 1316 (eso0024a): ESO
+
+The surfaces of the meditation's house — home/
+  Photographed materials from Poly Haven, https://polyhaven.com
+  Released as CC0 1.0 Universal (public domain).
 
 The meditating figure — models/
   Built from MakeHuman's base mesh, skeleton, targets, skin, hair, eyes and clothes
   (Data Collection AB, Joel Palmius, Jonas Hauquier; originally Manuel Bastioni).
   Released as CC0 1.0 Universal (public domain). http://www.makehumancommunity.org
 
-Narration — narration/
-  Spoken by the Kokoro-82M text-to-speech model (voice "am_michael"). Apache License 2.0.
+Narration — narration/, narration-hi/
+  Spoken by the Kokoro-82M text-to-speech model (voices "am_michael" and "af_heart";
+  the meditation in Hindi, narration-hi/, by "hf_beta"). Apache License 2.0.
   https://huggingface.co/hexgrad/Kokoro-82M

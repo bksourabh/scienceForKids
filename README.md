@@ -31,6 +31,7 @@ through a world of white light where angels live, to Paramdham: a realm of golde
 and the Supreme Soul shines. After a few minutes there the soul returns the same way and opens its eyes.
 It is a film in thirteen chapters with a calm voice, the words on the screen, play/pause and a chapter bar;
 the journey is a picture to hold in the mind, not a map of space, and the topic page says so.
+On the website the commentary can be heard and read in **English or Hindi** (English unless you choose otherwise).
 
 Each of the first three topics has a **quiz** that draws 8 multiple-choice questions from a bank covering its lessons.
 
@@ -83,23 +84,41 @@ The meditation is one film, and everything in it is worked out from a single num
   the words, keeps the screen awake, pauses when the app or tab goes to the background, and hides the buttons after a
   few seconds of playing (a tap brings them back; a second tap pauses).
 
-On the web the first set and the skies are drawn in more detail than in the app, by files that have no Swift twin:
+On the web the film is drawn far more realistically than in the app, by files that have no Swift twin:
 
-- `docs/js/scene/meditationHome.js` is the house: a furnished room, a veranda, a garden and a small town at night, with
-  painted wood, plaster and roof-tile textures. Unlike the rest of the site it is lit by real lights (the Moon, a table
-  lamp, the soul itself) that cast shadows, so `meditationStage.js` switches the renderer to shadows and filmic tone
-  mapping while the meditation is open (`attach`) and puts it back afterwards (`detach`).
+- `docs/js/scene/meditationFilm.js` is the camera's film. Instead of drawing straight to the screen, the meditation
+  draws into a picture that can hold light brighter than white, then develops it: soft shade where surfaces meet
+  (ambient occlusion), a glow around whatever is bright (bloom), a soft background in close-ups (depth of field),
+  filmic tones, a little vignette and grain. `LOOKS` in `meditationStage.js` sets these for each set; the worlds of
+  light are shown as painted. A browser that cannot do this draws the old way, and a device that cannot keep up
+  sheds shadows, shade and sharpness in steps (`_pace`).
+- `docs/js/scene/meditationHome.js` is the house: a furnished room, a veranda, a garden and a small town at night.
+  Unlike the rest of the site it is lit by real lights (the Moon, a table lamp, the soul itself) that cast shadows.
+  Its wood, plaster, roof tiles, grass, stone and cloth are photographed surfaces from `docs/home/`
+  (made by `tools/house/build.py`, see [tools/house/README.md](tools/house/README.md)); it paints simple ones itself
+  to show until they arrive.
 - `docs/js/scene/meditationFigure.js` loads the meditator from `docs/models/`: a realistic seated figure built from
   [MakeHuman](http://www.makehumancommunity.org)'s public-domain assets by `tools/figure/build.py`
   (see [tools/figure/README.md](tools/figure/README.md)). Its eyes close and open and its chest moves with the breath.
-- `docs/js/scene/meditationSpace.js` draws the night sky with the band of the Milky Way, our galaxy as about a hundred
-  thousand stars in spiral arms with dust lanes, and the far galaxies strung along the threads of the cosmic web.
+- `docs/js/scene/meditationEarth.js` is the Earth the soul leaves behind: sharper maps than the rest of the site
+  (`docs/earth/`, made by `tools/earth/build.py`), the Sun's glint on the sea, clouds that shade the ground, mountains
+  that catch the light, city lights at night and a thin line of air around the edge.
+- `docs/js/scene/meditationSpace.js` draws the skies from real observations (`docs/space/`, made by the scripts in
+  `tools/sky/`, see [tools/sky/README.md](tools/sky/README.md)): the night sky is NASA's map of the Milky Way with
+  the ninety thousand brightest stars in their true places and colours, the galaxy the soul leaves is ESO's
+  photograph of Messier 83, and the far galaxies are Hubble and ESO photographs strung along the threads of the
+  cosmic web in front of the Hubble Ultra Deep Field.
 
 ## Narration
 
 The voice is recorded ahead of time, so it sounds the same on every phone and browser and works offline in the app.
 `docs/narration/` holds one small sound clip per text (about 750 clips, an hour of speech); the website plays them from there and the app bundles the same folder.
 The guided meditation is recorded in a second, calmer voice at a slower pace (the `calm` style in `generate.py`).
+
+The website also offers the meditation in Hindi. Its words are in `docs/js/data/meditation.hi.js`, line for line
+with the English, and its clips are in `docs/narration-hi/` (the `calm-hi` style), a folder the app does not bundle.
+The choice of language is on the meditation's opening card and in its top bar, and is remembered;
+`#/meditation?lang=hi` opens it in Hindi.
 
 A clip is named after the text it speaks (a checksum of the words), so the app and the website find it without any list,
 and a text that has been reworded can never play its old words: it is silent until it is recorded again.
@@ -120,12 +139,13 @@ cd docs && python3 -m http.server 8000     # then open http://localhost:8000
 | `docs/js/scene` | The three.js port of `scienceForKids/Scene`: `stage.js` (`Stage`, `BodyNode`, labels), `view.js` (renderer and the orbit camera), `assets.js` (GLSL versions of the Metal shaders, shared meshes) and one file per scene. |
 | `docs/js/lessons` | One module per lesson: builds its stage, its controls, and what each step shows. `index.js` lists them. |
 | `docs/js/ui` | Pages (landing, topic, lesson frame, explorer, quiz, the guided meditation), the narrator (`narrator.js`) and the controls lessons use (`widgets.js`). |
-| `docs/narration` | The narrator's recorded clips (see [Narration](#narration)). |
-| `docs/models` | The meditating figure: one binary mesh file, its JSON header and its textures (see [The guided meditation](#the-guided-meditation)). |
+| `docs/narration`, `docs/narration-hi` | The narrator's recorded clips, and the meditation's in Hindi (see [Narration](#narration)). |
+| `docs/models`, `docs/home`, `docs/earth`, `docs/space` | What the meditation's film is made from: the meditating figure, the house's photographed surfaces, the Earth's maps and the sky (see [The guided meditation](#the-guided-meditation)). |
 | `docs/js/data` | Lesson text, quiz bank, planet facts and the meditation script. `lessons.js`, `quiz-bank.js` and `bodies.js` were generated from the Swift files of the same name, and `meditation.js` matches `Meditation.swift`, so edit both when the wording changes. |
 
 Addresses are hash routes, e.g. `#/lesson/blackHole?step=2`, `#/explore?body=saturn`, `#/quiz/universe`,
-`#/meditation?from=angels` (begin from a chapter) and `#/meditation?t=312` (open paused at a second of the film).
+`#/meditation?from=angels` (begin from a chapter), `#/meditation?t=312` (open paused at a second of the film)
+and `#/meditation?lang=hi` (in Hindi).
 To add a lesson on the web: add it to `data/lessons.js`, write `lessons/<id>.js` (see `lessons/orbit.js`) and register it in `lessons/index.js`.
 
 ## Releasing

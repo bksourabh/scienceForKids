@@ -84,7 +84,7 @@ async function render() {
     const { meditationScreen } = await import('./ui/meditation.js');
     if (currentPath !== path) return;
     const query = latest();
-    disposeCurrent = meditationScreen(app, { ...context, from: query.get('from'), at: query.has('t') ? Number(query.get('t')) : null });
+    disposeCurrent = meditationScreen(app, { ...context, from: query.get('from'), at: query.has('t') ? Number(query.get('t')) : null, lang: query.get('lang') });
   } else if (section === 'quiz' && topicById(id)?.quizTitle) {
     title = `${topicById(id).quizTitle} · Science for Kids`;
     const { quizScreen } = await import('./ui/quiz.js');
