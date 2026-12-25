@@ -203,14 +203,29 @@ function clothShading(material, { weave = null, threads = 0, depth = 0.35 } = {}
   return material;
 }
 
-/** Hair and eyes only take the measured shade. */
-function plainShading(material, direct = '0.6') {
+/**
+ * A highlight no brighter than `limit`. On the thin edge of a card of hair the stretched gleam can
+ * come out thousands of times too bright in a single pixel, or not a number at all, and the film's
+ * glow would turn each one into a spark.
+ */
+const tamed = limit => /* glsl */`
+  {
+    vec3 gleam = reflectedLight.directSpecular + reflectedLight.indirectSpecular;
+    if ( any( isnan( gleam ) ) || any( isinf( gleam ) ) ) gleam = vec3( 0.0 );
+    reflectedLight.directSpecular = clamp( gleam, 0.0, ${limit} );
+    reflectedLight.indirectSpecular = vec3( 0.0 );
+    vec3 matt = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+    if ( any( isnan( matt ) ) || any( isinf( matt ) ) ) { reflectedLight.directDiffuse = vec3( 0.0 ); reflectedLight.indirectDiffuse = vec3( 0.0 ); }
+  }`;
+
+/** Hair and eyes only take the measured shade. `limit` caps how bright a highlight may be. */
+function plainShading(material, direct = '0.6', limit = null) {
   material.onBeforeCompile = shader => {
     TONE_VERTEX(shader);
     let fragment = swap(shader.fragmentShader, '#include <common>', '#include <common>\n' + TONE_FRAGMENT, 'shade');
-    shader.fragmentShader = swap(fragment, '#include <aomap_fragment>', occlusion('vec3( 1.0 )', direct), 'shade');
+    shader.fragmentShader = swap(fragment, '#include <aomap_fragment>', occlusion('vec3( 1.0 )', direct) + (limit ? tamed(limit) : ''), 'shade');
   };
-  material.customProgramCacheKey = () => `meditator-plain-${direct}`;
+  material.customProgramCacheKey = () => `meditator-plain-${direct}-${limit}`;
   return material;
 }
 
@@ -219,7 +234,7 @@ function materials(textures, fine) {
   const hair = options => plainShading(new THREE.MeshPhysicalMaterial({
     map: textures.hair, roughness: 0.7, metalness: 0, specularIntensity: 0.3, envMapIntensity: 0.5, side: THREE.DoubleSide,
     ...(fine ? { anisotropy: 0.7, anisotropyRotation: Math.PI / 2 } : {}), ...options,
-  }), '0.75');
+  }), '0.75', '0.35');
   return {
     skin: skinShading(new THREE.MeshPhysicalMaterial({
       map: textures.skin, roughness: 0.56, metalness: 0, ior: 1.42, specularIntensity: 0.9,

@@ -89,7 +89,8 @@ On the web the film is drawn far more realistically than in the app, by files th
 - `docs/js/scene/meditationFilm.js` is the camera's film. Instead of drawing straight to the screen, the meditation
   draws into a picture that can hold light brighter than white, then develops it: soft shade where surfaces meet
   (ambient occlusion), a glow around whatever is bright (bloom), a soft background in close-ups (depth of field),
-  filmic tones, a little vignette and grain. `LOOKS` in `meditationStage.js` sets these for each set; the worlds of
+  filmic tones, a little vignette and grain. It also gives the meditator an aura: their outline is drawn alone,
+  spread out, and added back as warm light around the body (`AURA` in `meditationStage.js`). `LOOKS` in `meditationStage.js` sets these for each set; the worlds of
   light are shown as painted. A browser that cannot do this draws the old way, and a device that cannot keep up
   sheds shadows, shade and sharpness in steps (`_pace`).
 - `docs/js/scene/meditationHome.js` is the house: a furnished room, a veranda, a garden and a small town at night.

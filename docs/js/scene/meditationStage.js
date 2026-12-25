@@ -249,6 +249,10 @@ function worldOfLight(colour) {
 // ---------------------------------------------------------------- The look of each set
 
 /** How each set is photographed: see PLAIN_LOOK in meditationFilm.js. */
+/** The light around someone at peace: warm white, reaching about a hand's breadth from the body. */
+const AURA = { strength: 0.7, tint: [1, 0.84, 0.56], reach: 0.22 };
+const _heart = new THREE.Vector3();
+
 const LOOKS = {
   home: { exposure: 1.1, film: 1, bloom: 0.5, threshold: 1, knee: 0.6, shade: 0.9, blur: 0.5, grain: 0.022, vignette: 0.28 },
   solar: { exposure: 1.1, film: 1, bloom: 0.45, threshold: 0.9, knee: 0.5, grain: 0.014, vignette: 0.16 },
@@ -321,7 +325,7 @@ export class MeditationStage extends Stage {
   /** With the shadows go the film's shade in the corners and its soft focus, and at the second step nearly half of the pixels. */
   _easeFilm() {
     if (!this._film || !this._eased) return;
-    this._film.setQuality(this._eased < 2 ? { shade: false, soft: false } : { shade: false, soft: false, samples: 0, scale: 0.75 });
+    this._film.setQuality(this._eased < 2 ? { shade: false, soft: false } : { shade: false, soft: false, aura: false, samples: 0, scale: 0.75 });
   }
 
   /**
@@ -445,6 +449,16 @@ export class MeditationStage extends Stage {
       look.shadeRadius = 0.32 * size;
       look.blur *= size;
       look.focus = view.camera.position.distanceTo(view.lastFocusPoint);
+      // The meditator's aura: it breathes with them.
+      if (this._figure && this._auraLevel > 0.01) {
+        const away = view.camera.position.distanceTo(this._figure.root.localToWorld(_heart.set(...this._figure.hips).setY(this._figure.forehead[1] * 0.55)));
+        look.subject = this._figure.root;
+        look.aura = AURA.strength * this._auraLevel * (1 + 0.07 * Math.sin(this._clock * 0.9));
+        look.auraTint = AURA.tint;
+        look.auraReach = AURA.reach * size;
+        look.auraAway = away;
+        look.auraNear = Math.max(away - 0.7 * size, 0);
+      }
     }
     this._film.render(view.scene, view.camera, look, this._clock);
     return true;
@@ -770,9 +784,11 @@ export class MeditationStage extends Stage {
   /** How the meditator looks: eyes 0 closed to 1 open, and the strength of the glow around them and the way up. */
   _showFigure({ eyes, aura, column }) {
     this._figure?.setEyes(eyes);
-    this._aura.visible = aura > 0.01;
-    // Gentler under the film, which makes bright things glow by itself.
-    setGlow(this._aura, (this._film ? 0.24 : 0.4) * aura);
+    // The film gives the meditator an aura that follows their outline (see `draw`). Without it, a round glow stands in.
+    this._auraLevel = aura;
+    const outlined = this._film && this._film.quality.aura;
+    this._aura.visible = !outlined && aura > 0.01;
+    setGlow(this._aura, 0.4 * aura);
     this._column.visible = column > 0.01;
     setGlow(this._column, 0.5 * column);
   }
@@ -786,10 +802,12 @@ export class MeditationStage extends Stage {
 
     const star = ramp(time, when('light', 0.28), when('light', 0.6));
     const inward = ramp(time, when('soul', 0.08), when('soul', 0.32)) * (1 - 0.8 * ramp(time, when('soul', 0.68), when('soul', 0.9)));
+    // The aura comes as the eyes close, and fills out once the soul knows itself.
+    const settled = ramp(time, when('sit', 0.3), when('sit', 0.7));
     const aura = ramp(time, when('soul', 0.6), when('soul', 0.95));
     this._showFigure({
       eyes: 1 - ramp(time, when('sit', 0.55), when('sit', 0.68)),
-      aura,
+      aura: Math.max(0.6 * settled, aura),
       column: ramp(time, when('wish', 0.35), when('wish', 0.9)),
     });
     this._showSoul([FOREHEAD[0] - x, FOREHEAD[1] - y, FOREHEAD[2] - z], 0.38 * star * (1 + 0.5 * inward));

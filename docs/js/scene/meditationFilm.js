@@ -3,6 +3,7 @@
 //
 //   - corners and creases gather shade (ambient occlusion, worked out from the depth of the picture);
 //   - bright things glow into what is around them (bloom);
+//   - one thing in the picture, the meditator, can be given an aura: light that follows its outline;
 //   - what is nearer or further than the subject goes soft (depth of field);
 //   - light levels are squeezed onto the screen the way film does it (ACES), with a little grain
 //     and darker corners.
@@ -178,6 +179,12 @@ const DEVELOP = /* glsl */`
   uniform sampler2D tShade;
   uniform vec2 shadeSize;
   uniform vec2 bloomTexel;
+  uniform sampler2D tAura;
+  uniform sampler2D tOutline;
+  uniform float aura;
+  uniform float auraGain;
+  uniform float auraNear;
+  uniform vec3 auraTint;
   uniform float bloom;
   uniform float shade;
   uniform float focus;
@@ -247,6 +254,18 @@ const DEVELOP = /* glsl */`
       colour += glow / 16.0 * bloom;
     }
 
+    if (aura > 0.0) {
+      // The outline of the subject, spread out: about 1 inside it, a half at its edge, fading away from it.
+      float spread = clamp(texture2D(tAura, vUv).r * auraGain, 0.0, 1.0);
+      // Brightest against the body, about as bright round a hand or the head as round the chest,
+      // and only a breath of it over the body itself.
+      float near = 1.0 - exp(-3.0 * spread);
+      float light = 1.25 * near * near * (1.0 - 0.94 * texture2D(tOutline, vUv).r);
+      // Whatever stands nearer the camera than the subject is not lit by it.
+      light *= smoothstep(auraNear * 0.8, auraNear, away);
+      colour += mix(auraTint, vec3(1.0), 0.55 * spread * spread) * light * aura;
+    }
+
     colour *= exposure;
     colour = mix(clamp(colour, 0.0, 1.0), aces(colour), film);
 
@@ -282,7 +301,15 @@ export const PLAIN_LOOK = {
   focus: 1, blur: 0,
   grain: 0.02,
   vignette: 0.2,
+  /**
+   * An aura: `subject` is the thing that has one (an Object3D in the scene), `aura` its strength,
+   * `auraTint` its colour, `auraReach` how far it spreads (in the scene's units), `auraAway` how
+   * far the subject is from the camera and `auraNear` the distance in front of which nothing is lit by it.
+   */
+  subject: null, aura: 0, auraTint: [1, 0.86, 0.6], auraReach: 0.2, auraAway: 1, auraNear: 0,
 };
+
+const AURA_LEVELS = 5;
 
 export class Film {
   /** Can this graphics card draw into half-float pictures? */
@@ -294,7 +321,7 @@ export class Film {
   constructor(renderer) {
     this.renderer = renderer;
     /** What to leave out on a device that cannot keep up: see `setQuality`. */
-    this.quality = { samples: 4, scale: 1, shade: true, soft: true };
+    this.quality = { samples: 4, scale: 1, shade: true, soft: true, aura: true };
     this._size = new THREE.Vector2();
     this._width = 0;
     this._height = 0;
@@ -319,8 +346,100 @@ export class Film {
       unproject: value(new THREE.Matrix4()), shadeSize: value(new THREE.Vector2()), bloomTexel: value(new THREE.Vector2()),
       bloom: value(0), shade: value(0), focus: value(1), blur: value(0), exposure: value(1), film: value(1),
       grain: value(0), vignette: value(0), aspect: value(1), time: value(0),
+      tAura: value(null), tOutline: value(null), aura: value(0), auraGain: value(1), auraNear: value(0), auraTint: value(new THREE.Vector3(1, 1, 1)),
     }, { defines: { SHADE: '', SOFT: '' } });
     this._targets = null;
+
+    // For the aura: the subject drawn alone, in plain white, wherever nothing is in front of it.
+    this._outline = { tDepth: value(null), pixel: value(new THREE.Vector2()), nearFar: value(new THREE.Vector2(0.1, 100)) };
+    this._outlines = new Map();
+    this._clear = new THREE.Color();
+  }
+
+  /** The plain white stand-in for one of the subject's materials. */
+  _outlineOf(material) {
+    let plain = this._outlines.get(material);
+    if (plain) return plain;
+    // Hair and the like are cut out of flat cards by their picture: the stand-in is cut the same way.
+    const cut = material.alphaTest > 0 && material.map ? { map: material.map, alphaTest: material.alphaTest } : {};
+    plain = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false, toneMapped: false, fog: false, side: material.side, ...cut });
+    plain.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, this._outline);
+      // Whatever colour its picture has, it comes out white.
+      shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor = vec4( 1.0 );');
+      if (!shader.fragmentShader.includes('#include <clipping_planes_fragment>')) return;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D tDepth;\nuniform vec2 pixel;\nuniform vec2 nearFar;')
+        .replace('#include <clipping_planes_fragment>', /* glsl */`#include <clipping_planes_fragment>
+          {
+            // How far away the scene is at this point, and how far away this is: hidden things leave no outline.
+            float stored = texture2D( tDepth, gl_FragCoord.xy * pixel ).x;
+            float scene = nearFar.x * nearFar.y / ( nearFar.y - stored * ( nearFar.y - nearFar.x ) );
+            float here = nearFar.x * nearFar.y / ( nearFar.y - gl_FragCoord.z * ( nearFar.y - nearFar.x ) );
+            if ( here > scene * 1.03 + 0.003 ) discard;
+          }`);
+    };
+    plain.customProgramCacheKey = () => 'film-outline';
+    this._outlines.set(material, plain);
+    return plain;
+  }
+
+  /** Draw the subject's outline, and spread it into `targets.aura[0]`. Returns what to divide the spread by. */
+  _spreadAura(subject, camera, look, depth) {
+    const { renderer } = this, targets = this._targets;
+    const outline = this._outline;
+    outline.tDepth.value = depth;
+    outline.pixel.value.set(1 / targets.outline.width, 1 / targets.outline.height);
+    outline.nearFar.value.set(camera.near, camera.far);
+
+    // 1. The subject alone, white on black. See-through trimmings (lashes, wisps of hair) are left out.
+    const changed = [], hidden = [];
+    subject.traverse(part => {
+      if (!part.isMesh || !part.visible) return;
+      if (part.material.transparent && !part.material.depthWrite) {
+        part.visible = false;
+        hidden.push(part);
+      } else {
+        changed.push([part, part.material]);
+        part.material = this._outlineOf(part.material);
+      }
+    });
+    const alpha = renderer.getClearAlpha();
+    renderer.getClearColor(this._clear);
+    renderer.setRenderTarget(targets.outline);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(subject, camera);
+    renderer.setClearColor(this._clear, alpha);
+    for (const [part, material] of changed) part.material = material;
+    for (const part of hidden) part.visible = true;
+
+    // 2. Smaller and smaller, then back up. Each size down spreads twice as far: only those that
+    //    spread no further than the aura should reach are counted, so the aura keeps its width on
+    //    the subject whether the camera is near or far.
+    const levels = targets.aura, shrink = this._shrink.uniforms, grow = this._grow.uniforms;
+    let source = targets.outline;
+    for (const level of [targets.outlineHalf, ...levels]) {
+      shrink.tSource.value = source.texture;
+      shrink.texel.value.set(1 / source.width, 1 / source.height);
+      shrink.threshold.value = 0;
+      this._run(this._shrink, level);
+      source = level;
+    }
+    const reach = look.auraReach * this._height / (2 * Math.tan(camera.fov * Math.PI / 360) * Math.max(look.auraAway, camera.near));
+    const weights = levels.map((level, index) => {
+      const spreads = 3 * this._height / level.height;
+      return index === 0 ? 1 : 1 - THREE.MathUtils.smoothstep(spreads, reach, 2 * reach);
+    });
+    let total = 0;
+    for (let i = levels.length - 1; i > 0; i--) {
+      grow.tSource.value = levels[i].texture;
+      grow.texel.value.set(1 / levels[i].width, 1 / levels[i].height);
+      grow.weight.value = weights[i - 1] > 0 ? weights[i] / weights[i - 1] : 0;
+      this._run(this._grow, levels[i - 1]);
+    }
+    for (const weight of weights) total += weight;
+    return total;
   }
 
   /** Leave parts out, or draw fewer pixels, on a device that cannot keep up. */
@@ -331,9 +450,9 @@ export class Film {
 
   _drop() {
     if (!this._targets) return;
-    const { scene, half, soft, shade, shadeSmooth, bloom } = this._targets;
+    const { scene, half, soft, shade, shadeSmooth, bloom, outline, outlineHalf, aura } = this._targets;
     scene.depthTexture?.dispose();
-    for (const target of [scene, half, soft, shade, shadeSmooth, ...bloom]) target.dispose();
+    for (const target of [scene, half, soft, shade, shadeSmooth, outline, outlineHalf, ...bloom, ...aura]) target.dispose();
     this._targets = null;
   }
 
@@ -350,9 +469,15 @@ export class Film {
     });
     const bloom = [];
     for (let level = 0, w = width / 4, h = height / 4; level < BLOOM_LEVELS; level++, w /= 2, h /= 2) bloom.push(picture(w, h));
+    const aura = [];
+    for (let level = 0, w = width / 4, h = height / 4; level < AURA_LEVELS; level++, w /= 2, h /= 2) aura.push(picture(w, h));
+    // The outline is kept at full size, so that the aura stops exactly at the subject's edge.
+    const plainBytes = { type: THREE.UnsignedByteType };
     const near = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
     this._targets = {
-      scene, bloom,
+      scene, bloom, aura,
+      outline: picture(width, height, plainBytes),
+      outlineHalf: picture(width / 2, height / 2, plainBytes),
       half: picture(width / 2, height / 2),
       soft: picture(width / 2, height / 2),
       shade: picture(width / 2, height / 2, near),
@@ -437,7 +562,11 @@ export class Film {
       this._run(this._smooth, targets.shade);
     }
 
-    // 5. Develop it onto the screen.
+    // 5. The aura around the subject.
+    const glowsRound = quality.aura && look.aura > 0 && look.subject;
+    const auraTotal = glowsRound ? this._spreadAura(look.subject, camera, look, depth) : 1;
+
+    // 6. Develop it onto the screen.
     const develop = this._develop.uniforms;
     develop.tScene.value = targets.scene.texture;
     develop.tDepth.value = depth;
@@ -457,12 +586,19 @@ export class Film {
     develop.vignette.value = look.vignette;
     develop.aspect.value = width / height;
     develop.time.value = time;
+    develop.tAura.value = targets.aura[0].texture;
+    develop.tOutline.value = targets.outline.texture;
+    develop.aura.value = glowsRound ? look.aura : 0;
+    develop.auraGain.value = 1 / auraTotal;
+    develop.auraNear.value = look.auraNear;
+    develop.auraTint.value.fromArray(look.auraTint);
     this._run(this._develop, null);
     renderer.autoClear = kept;
   }
 
   dispose() {
     this._drop();
-    for (const material of [this._shrink, this._grow, this._soften, this._shade, this._smooth, this._develop]) material.dispose();
+    for (const material of [this._shrink, this._grow, this._soften, this._shade, this._smooth, this._develop, ...this._outlines.values()]) material.dispose();
+    this._outlines.clear();
   }
 }
