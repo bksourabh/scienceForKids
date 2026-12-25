@@ -456,6 +456,7 @@ export class MeditationStage extends Stage {
         look.aura = AURA.strength * this._auraLevel * (1 + 0.07 * Math.sin(this._clock * 0.9));
         look.auraTint = AURA.tint;
         look.auraReach = AURA.reach * size;
+        look.auraDepth = 0.35 * size;
         look.auraAway = away;
         look.auraNear = Math.max(away - 0.7 * size, 0);
       }

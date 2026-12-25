@@ -303,10 +303,11 @@ export const PLAIN_LOOK = {
   vignette: 0.2,
   /**
    * An aura: `subject` is the thing that has one (an Object3D in the scene), `aura` its strength,
-   * `auraTint` its colour, `auraReach` how far it spreads (in the scene's units), `auraAway` how
-   * far the subject is from the camera and `auraNear` the distance in front of which nothing is lit by it.
+   * `auraTint` its colour, `auraReach` how far it spreads (in the scene's units), `auraDepth` how
+   * thick the subject is from front to back, `auraAway` how far it is from the camera and
+   * `auraNear` the distance in front of which nothing is lit by it.
    */
-  subject: null, aura: 0, auraTint: [1, 0.86, 0.6], auraReach: 0.2, auraAway: 1, auraNear: 0,
+  subject: null, aura: 0, auraTint: [1, 0.86, 0.6], auraReach: 0.2, auraDepth: 0.3, auraAway: 1, auraNear: 0,
 };
 
 const AURA_LEVELS = 5;
@@ -351,7 +352,7 @@ export class Film {
     this._targets = null;
 
     // For the aura: the subject drawn alone, in plain white, wherever nothing is in front of it.
-    this._outline = { tDepth: value(null), pixel: value(new THREE.Vector2()), nearFar: value(new THREE.Vector2(0.1, 100)) };
+    this._outline = { tDepth: value(null), pixel: value(new THREE.Vector2()), nearFar: value(new THREE.Vector2(0.1, 100)), slack: value(0.3) };
     this._outlines = new Map();
     this._clear = new THREE.Color();
   }
@@ -369,14 +370,17 @@ export class Film {
       shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor = vec4( 1.0 );');
       if (!shader.fragmentShader.includes('#include <clipping_planes_fragment>')) return;
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D tDepth;\nuniform vec2 pixel;\nuniform vec2 nearFar;')
+        .replace('#include <common>', '#include <common>\nuniform sampler2D tDepth;\nuniform vec2 pixel;\nuniform vec2 nearFar;\nuniform float slack;')
         .replace('#include <clipping_planes_fragment>', /* glsl */`#include <clipping_planes_fragment>
           {
             // How far away the scene is at this point, and how far away this is: hidden things leave no outline.
             float stored = texture2D( tDepth, gl_FragCoord.xy * pixel ).x;
             float scene = nearFar.x * nearFar.y / ( nearFar.y - stored * ( nearFar.y - nearFar.x ) );
             float here = nearFar.x * nearFar.y / ( nearFar.y - gl_FragCoord.z * ( nearFar.y - nearFar.x ) );
-            if ( here > scene * 1.03 + 0.003 ) discard;
+            // (The scene's distance is measured at one point of each pixel and this at another, so in a
+            // narrow gap, such as between the lips, they can be a mouth's depth apart: anything within
+            // the subject's own thickness counts as seen. Otherwise the aura would shine in the gap.)
+            if ( here > scene * 1.03 + slack ) discard;
           }`);
     };
     plain.customProgramCacheKey = () => 'film-outline';
@@ -391,6 +395,7 @@ export class Film {
     outline.tDepth.value = depth;
     outline.pixel.value.set(1 / targets.outline.width, 1 / targets.outline.height);
     outline.nearFar.value.set(camera.near, camera.far);
+    outline.slack.value = look.auraDepth;
 
     // 1. The subject alone, white on black. See-through trimmings (lashes, wisps of hair) are left out.
     const changed = [], hidden = [];
